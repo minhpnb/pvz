@@ -13,9 +13,9 @@ Game thủ thành theo lane chạy trên trình duyệt: trồng cây, thu mặt
 
 ## Mode 💥 1 cây vs 1000 zombie
 
-Nút đỏ ở menu. **1 cây trồng sẵn** đối đầu **1000 zombie chỉ xuất hiện ở 1 lane duy nhất** (lane được tô đỏ). Số đạn mỗi loạt bắn tăng theo công thức, và mọi thứ đều **cấu hình được** ở màn hình trước trận (game nhớ cấu hình lần trước):
+Nút đỏ ở menu. **1 cây trồng sẵn** đối đầu **1000 zombie chỉ xuất hiện ở 1 lane duy nhất** (sân cỏ giữ nguyên như màn thường, không tô màu lane). Số đạn mỗi loạt bắn tăng theo công thức, và mọi thứ đều **cấu hình được** ở màn hình trước trận (game nhớ cấu hình lần trước):
 
-- **Cây bắn**: 12 cây có đạn (bắn đậu, đậu băng làm chậm, liên thanh, khế sao, xương rồng, đuôi mèo, nấm khói…) — loại đạn theo cây, số đạn đúng công thức.
+- **Cây bắn**: 12 cây có đạn (bắn đậu, đậu băng làm chậm, liên thanh, khế sao, xương rồng, đuôi mèo, nấm khói…) — loại đạn theo cây, số đạn mỗi loạt = số công thức × số đạn/loạt của cây (đậu đôi ×2, liên thanh ×4, ba đầu ×3, hai đầu ×2, khế sao ×5, đuôi mèo ×2, còn lại ×1) — xem trước dãy số, HUD và màn kết quả đều hiện số đạn thật sau khi nhân.
 - **Lane** zombie vào (1–5, mặc định lane giữa) và **cột** trồng cây (1–5).
 - **Công thức số đạn/loạt**: Fibonacci (1, 1, 2, 3, 5, 8, 13…), Giai thừa (1, 2, 6, 24, 120, 720, 5040…), Cấp số nhân ×2 / ×3, Cấp số cộng +15 — kèm xem trước 10 loạt đầu và nút preset (Fibonacci cổ điển / Giai thừa hủy diệt / Cấp số nhân ×2 / 👹 1000 Gargantuar — giai thừa, 1000 con, lane giữa).
 - **Tham số**: tổng zombie 100–5000 (mặc định 1000), giây giữa 2 loạt 0.5–5 (mặc định 1.5; zombie nhanh spawn lùi phải hơn để không tới nhà trước khi loạt đạn kịp lớn), offset bỏ qua số đầu dãy 0–5, hệ số sát thương đạn, tốc độ ra zombie 1–30/giây (mặc định 10), **không giới hạn zombie trên sân** (có thanh trượt trần hiệu năng tùy chọn 0–5000, mặc định 0 = không giới hạn; khi trên 200 zombie game tự vẽ rẻ: bỏ thanh máu trừ ~40 con phía trước, bỏ hiệu ứng lọc màu từng con), loại zombie (thường / nón+xô / hỗn hợp khó / thêm Gargantuar thỉnh thoảng / 👹 **Chỉ Gargantuar** — mọi zombie tính vào tổng đều là Gargantuar 3000 HP, đập nát cây nếu cây không bất tử, còn nửa máu ném Imp; Imp không tính vào tổng), cây bất tử bật/tắt (bật: zombie đi xuyên qua cây, thua khi vào nhà; tắt: cây bị ăn là thua), xe cắt cỏ ở lane đó bật/tắt.
