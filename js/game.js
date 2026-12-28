@@ -187,7 +187,8 @@ const HORDE_MIXES = {
 const HORDE_DEFAULTS = { plant: "peashooter", lane: 2, col: 1, formula: "fibonacci",
   total: 1000, interval: 2.5, offset: 0, dmgMul: 1, mix: "mixed",
   spawnRate: 10, maxAlive: 120, invincible: true, mower: false };
-const HORDE_MAX_VISUAL = 240;   // trần đạn vẽ thật; phần vượt quy thành sát thương
+const HORDE_MAX_VISUAL = 120;   // trần đạn vẽ thật mỗi loạt; phần vượt quy thành sát thương
+const HORDE_STREAM_FRAC = 0.8;  // rải đạn vẽ ra trong 80% khoảng giữa 2 loạt (không dồn cục)
 let hordeCfg = { ...HORDE_DEFAULTS };
 function clampNum(v, lo, hi, dflt) {
   v = Number(v); if (!isFinite(v)) return dflt;
@@ -693,6 +694,17 @@ function freezeAll(p) {
   G.grid[p.row][p.col] = null;
   Snd.frozen();
   burst(cellX(p.col) + CW / 2, laneY(p.row) - 50, "#bfe8ff", 36);
+}
+/* hạt splat của mode horde: vận tốc nhỏ + bị kẹp trong dải lane, không văng ra đường/lane khác */
+function burstInLane(x, y, color, n, row) {
+  const top = cellY(row) + 8, bottom = cellY(row) + CH - 8;
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = 35 + Math.random() * 85;
+    G.particles.push({ x: Math.min(x, W - 4), y: Math.max(top, Math.min(bottom, y)),
+      vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.55,
+      life: 0.3 + Math.random() * 0.25, t: 0, color, r: 2 + Math.random() * 3,
+      laneTop: top, laneBottom: bottom });
+  }
 }
 function burst(x, y, color, n) {
   for (let i = 0; i < n; i++) {
@@ -1215,8 +1227,10 @@ function draw() {
 }
 function drawProjectile(pea) {
   // đạn to ~2x, viền tối + điểm sáng cho rõ trên nền cỏ
-  const size = pea.kind === "fire" ? 42 : pea.kind === "snow" ? 36 :
+  const baseSize = pea.kind === "fire" ? 42 : pea.kind === "snow" ? 36 :
                pea.kind === "star" ? 40 : (pea.kind === "cactus" || pea.kind === "cattail") ? 38 : 34;
+  // loạt horde lớn: đạn vẽ nhỏ lại (vẫn rõ) để không thành cục đen/xanh che lane
+  const size = baseSize * (pea.hordeScale || 1);
   ctx.save();
   ctx.translate(pea.x, pea.y);
   if (pea.kind === "fire") {
@@ -1226,7 +1240,8 @@ function drawProjectile(pea) {
   }
   ctx.fillStyle = pea.kind === "snow" ? "rgba(140,210,255,.35)" : "rgba(30,60,20,.28)";
   ctx.beginPath(); ctx.arc(0, 0, size * 0.52, 0, 7); ctx.fill();
-  ctx.strokeStyle = "rgba(20,40,15,.65)"; ctx.lineWidth = 2.5;
+  ctx.strokeStyle = pea.horde ? "rgba(20,40,15,.45)" : "rgba(20,40,15,.65)";
+  ctx.lineWidth = pea.horde ? 1.4 : 2.5;
   ctx.beginPath(); ctx.arc(0, 0, size * 0.52, 0, 7); ctx.stroke();
   if (pea.kind === "star") ctx.rotate(performance.now() / 90);
   else if (pea.kind === "cactus" || pea.kind === "cattail")
@@ -1234,9 +1249,9 @@ function drawProjectile(pea) {
   else if ((pea.vx || 0) < 0) ctx.scale(-1, 1);
   if (pea.kind === "fume") {
     ctx.fillStyle = "rgba(190,150,230,.75)";
-    ctx.beginPath(); ctx.arc(0, 0, 17, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, size * 0.5, 0, 7); ctx.fill();
     ctx.fillStyle = "rgba(230,210,255,.8)";
-    ctx.beginPath(); ctx.arc(-5, -5, 9, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(-5, -5, size * 0.27, 0, 7); ctx.fill();
     ctx.restore(); return;
   }
   const key = pea.kind === "snow" ? "pea_snow" : pea.kind === "fire" ? "pea_fire" :
@@ -1350,6 +1365,7 @@ function drawZombie(z) {
   const frame = (z.state === "die" || z.state === "dieboom")
     ? Math.min(SPRITES[key].frames - 1, z.deadT * 13) : z.animT * fps;
   if (z.type === "balloon" && !z.popped) groundY -= 58;
+  if (z.fadeT > 0) ctx.globalAlpha = Math.max(0.15, 1 - z.fadeT / 0.35);
   if (z.flash > 0) ctx.filter = "brightness(1.7)";
   else if (z.freezeT > 0) ctx.filter = "hue-rotate(160deg) saturate(2.2) brightness(1.25)";
   else if (z.hypno) ctx.filter = "hue-rotate(280deg) saturate(1.8)";
@@ -1369,6 +1385,7 @@ function drawZombie(z) {
     drawSheet(ctx, key, frame, z.x, groundY, h);
     ctx.restore();
   } else drawSheet(ctx, key, frame, z.x, groundY, h);
+  ctx.globalAlpha = 1;
   ctx.filter = "none";
   if (z.state === "die" || z.state === "dieboom") return;
   const maxHp = STATS.zombies[z.type].hp + STATS.zombies[z.type].armor;
@@ -1766,7 +1783,7 @@ function startHorde(rawCfg) {
     cooldowns: {}, spawned: 0, killed: 0,
     spawnTimer: 0, spawnAcc: 0, skyTimer: 1e9, hugeDone: new Set(), nextHugeEndless: 1e9,
     banner: null, shake: 0, over: false,
-    volleyNo: 0, volleyTimer: 1.2, hudT: 0,
+    volleyNo: 0, volleyTimer: 1.2, hudT: 0, hordeStream: [], hordeStreamSndT: 0,
   };
   for (const k of PLANT_ORDER) G.cooldowns[k] = 0;
   const plant = plantAt(cfg.plant, cfg.lane, cfg.col);
@@ -1809,10 +1826,16 @@ function fireHordeVolley() {
   const baseDmg = STATS.peaDamage * cfg.dmgMul;
   const kind = hordeProjectileKind(cfg.plant);
   const cx = cellX(cfg.col) + CW - 6, cy = laneY(cfg.lane) - 52;
-  // phân bổ sát thương cho zombie phía trước nhất trước (gom đủ lethal)
+  // phân bổ sát thương cho zombie phía trước nhất trước (gom đủ lethal);
+  // đạn của zombie trước nhất rời nòng sớm nhất trong dòng rải
   const targets = G.zombies.filter(z => hostile(z) && z.state !== "tunnel")
     .sort((a, b) => a.x - b.x);
   let ti = 0, remain = targets.length ? targets[0].hp + targets[0].armor : 0;
+  // rải đạn vẽ đều trong phần lớn khoảng giữa 2 loạt thay vì phun cùng lúc:
+  // tổng số đạn/sát thương không đổi, chỉ thời điểm rời nòng giãn ra
+  // loạt nhỏ bắn gần như ngay (không làm chậm nhịp đầu trận), loạt lớn mới rải hết
+  const streamDur = cfg.interval * HORDE_STREAM_FRAC * Math.min(1, visual / 60);
+  const hordeScale = visual <= 12 ? 1 : visual <= 40 ? 0.85 : 0.7;
   for (let i = 0; i < visual; i++) {
     while (ti < targets.length && remain <= 0) {
       ti++; if (ti < targets.length) remain = targets[ti].hp + targets[ti].armor;
@@ -1820,17 +1843,33 @@ function fireHordeVolley() {
     const tgt = ti < targets.length ? targets[ti] : null;
     if (tgt) remain -= chunk * baseDmg;
     const spread = visual > 1 ? (i / (visual - 1) - 0.5) : 0;
-    G.peas.push({ row: cfg.lane, dir: 1,
-      x: cx - Math.random() * 26, y: cy + spread * 64 + (Math.random() * 14 - 7),
-      vx: STATS.peaSpeed * (0.92 + Math.random() * 0.2),
-      vy: spread * 46, kind, dmg: chunk * baseDmg,
-      hordeTarget: tgt, maxX: W + 30 });
+    G.hordeStream.push({ delay: visual > 1 ? streamDur * i / (visual - 1) : 0, pea: {
+      row: cfg.lane, dir: 1, horde: true, hordeScale,
+      x: cx - Math.random() * 10,
+      // tản dọc trong chiều cao lane duy nhất (tâm lane ±32px, đạn nhỏ nên không tràn lane)
+      y: cy + spread * 56 + (Math.random() * 10 - 5),
+      vx: STATS.peaSpeed * (0.95 + Math.random() * 0.14),
+      vy: spread * 20, kind, dmg: chunk * baseDmg,
+      hordeTarget: tgt, maxX: W + 30 } });
   }
   plant.state = "attack"; plant.stateT = 0.45;
   if (kind === "star") Snd.star(); else if (kind === "fume" || cfg.plant === "puffshroom") Snd.puff();
   else Snd.shoot();
   if (count >= 100) { G.shake = Math.max(G.shake, 0.12); }
   updateHordeHud();
+}
+/* nhả dần đạn đã xếp hàng của loạt horde theo delay (dòng đạn liên tục) */
+function updateHordeStream(dt) {
+  if (!G.hordeStream.length) return;
+  G.hordeStreamSndT -= dt;
+  let spawned = 0;
+  for (let i = G.hordeStream.length - 1; i >= 0; i--) {
+    const item = G.hordeStream[i];
+    item.delay -= dt;
+    if (item.delay <= 0) { G.peas.push(item.pea); G.hordeStream.splice(i, 1); spawned++; }
+  }
+  if (spawned && G.hordePlant) { G.hordePlant.state = "attack"; G.hordePlant.stateT = 0.3; }
+  if (spawned >= 8 && G.hordeStreamSndT <= 0) { G.hordeStreamSndT = 0.45; Snd.shoot(); }
 }
 function updateHorde(dt) {
   const cfg = G.cfg;
@@ -1842,11 +1881,23 @@ function updateHorde(dt) {
     while (G.spawnAcc >= 1 && G.spawned < cfg.total) {
       if (hordeAlive() >= cfg.maxAlive) { G.spawnAcc = Math.min(G.spawnAcc, 1); break; }
       G.spawnAcc -= 1;
+      const aliveBefore = hordeAlive();
       spawnZombie(hordePickType(cfg), cfg.lane);
       const z = G.zombies[G.zombies.length - 1];
-      z.x = 1006 + Math.random() * 130;              // xếp chồng lệch nhau cho thấy đoàn
+      // rải đoàn zombie trên phần sân phải + đường nhìn thấy được thay vì chồng
+      // ngoài màn hình: zombie đầu đoàn ở mép trái vùng rải, càng đông càng
+      // xếp hàng lùi về phải (theo số đang sống), có jitter + mờ dần khi hiện.
+      // Vùng rải luôn cách cây >= 350px nên không spawn sát cây.
+      const plantFront = cellX(cfg.col) + CW;
+      const minX = Math.min(900, Math.max(560, plantFront + 350));
+      const maxX = 985;
+      const queueFrac = Math.min(1, aliveBefore / Math.max(1, cfg.maxAlive));
+      z.x = minX + queueFrac * (maxX - minX) + (Math.random() * 28 - 14);
+      z.x = Math.max(minX - 10, Math.min(990, z.x));
       z.yOff = (Math.random() * 30 - 15);
-      if (z.type === "gargantuar") z.yOff = 0;
+      z.fadeT = 0.35;
+      z.speed *= 0.8;   // spawn gần hơn nên đi chậm 20%: giữ nguyên nhịp ramp của công thức
+      if (z.type === "gargantuar") { z.yOff = 0; z.x = Math.min(990, z.x + 24); }
     }
   }
   // cây: chỉ hoạt ảnh + loạt bắn theo công thức
@@ -1859,6 +1910,7 @@ function updateHorde(dt) {
   } else if (!cfg.invincible) {
     return gameOver(false);   // cây bị ăn = thua
   }
+  updateHordeStream(dt);
   // đạn + zombie + xe + hạt: dùng chung logic với màn thường qua update con
   updateHordeEntities(dt);
   if (G.over) return;
@@ -1886,7 +1938,9 @@ function updateHordeEntities(dt) {
     }
     pea.x += pea.vx * dt; pea.y += (pea.vy || 0) * dt;
     // đạn tản dọc nhẹ nhưng vẫn thuộc lane duy nhất: kéo dần về tâm lane
-    pea.y += (laneY(G.cfg.lane) - 52 - pea.y) * Math.min(1, dt * 1.6);
+    // và kẹp cứng trong dải lane (trừ lề bằng bán kính đạn nhỏ)
+    pea.y += (laneY(G.cfg.lane) - 52 - pea.y) * Math.min(1, dt * 2.2);
+    pea.y = Math.max(cellY(G.cfg.lane) + 14, Math.min(cellY(G.cfg.lane) + CH - 14, pea.y));
     pea.row = G.cfg.lane;
     let hit = null;
     if (pea.hordeTarget) {
@@ -1906,7 +1960,7 @@ function updateHordeEntities(dt) {
       damageZombie(hit, pea.dmg, false, { pierceArmor: pea.kind === "fume" });
       if (pea.kind === "snow") hit.slowT = Math.max(hit.slowT, 4);
       Snd.splat();
-      burst(pea.x, pea.y, pea.kind === "snow" ? "#bfe8ff" : pea.kind === "fume" ? "#c9a6e8" : "#9d5", 5);
+      burstInLane(pea.x, pea.y, pea.kind === "snow" ? "#bfe8ff" : pea.kind === "fume" ? "#c9a6e8" : "#9d5", 3, G.cfg.lane);
       G.peas.splice(i, 1);
     } else if (pea.x > W + 30 || pea.x < 20) G.peas.splice(i, 1);
   }
@@ -1914,6 +1968,7 @@ function updateHordeEntities(dt) {
   for (let i = G.zombies.length - 1; i >= 0; i--) {
     const z = G.zombies[i];
     z.animT += dt; if (z.flash > 0) z.flash -= dt;
+    if (z.fadeT > 0) z.fadeT -= dt;
     if (z.slowT > 0) z.slowT -= dt;
     if (z.freezeT > 0) z.freezeT -= dt;
     if (z.state === "die" || z.state === "dieboom") {
@@ -1926,7 +1981,7 @@ function updateHordeEntities(dt) {
       const before = G.spawned;
       spawnZombie("imp", z.row); G.spawned = before;
       const imp = G.zombies[G.zombies.length - 1];
-      imp.counted = false; imp.x = z.x - 30; imp.tossT = 0.9;
+      imp.counted = false; imp.speed *= 0.8; imp.x = z.x - 30; imp.tossT = 0.9;
       imp.tossFrom = imp.x; imp.tossTo = Math.max(300, z.x - 320);
     }
     if (z.tossT > 0) {
@@ -1936,7 +1991,7 @@ function updateHordeEntities(dt) {
       continue;
     }
     if (z.jumpT > 0) { z.jumpT -= dt; z.x -= 165 * dt; if (z.jumpT <= 0) z.state = "walk"; continue; }
-    if (z.type === "newspaper" && z.enraged && z.speed < 40) z.speed = 13 * 3.4;
+    if (z.type === "newspaper" && z.enraged && z.speed < 40) z.speed = 13 * 3.4 * 0.8;
     const frozen = z.freezeT > 0;
     const speedFactor = frozen ? 0 : (z.slowT > 0 ? 0.5 : 1);
     const plant = G.hordePlant;
@@ -1981,7 +2036,13 @@ function updateHordeEntities(dt) {
   }
   for (let i = G.particles.length - 1; i >= 0; i--) {
     const pt = G.particles[i]; pt.t += dt;
-    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 420 * dt;
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt;
+    pt.vy += (pt.laneTop !== undefined ? 170 : 420) * dt;
+    if (pt.laneTop !== undefined) {   // hạt splat horde không rời dải lane
+      if (pt.y < pt.laneTop) { pt.y = pt.laneTop; pt.vy = Math.abs(pt.vy) * 0.3; }
+      if (pt.y > pt.laneBottom) { pt.y = pt.laneBottom; pt.vy = -Math.abs(pt.vy) * 0.3; }
+      pt.x = Math.min(pt.x, W - 2);
+    }
     if (pt.t >= pt.life) G.particles.splice(i, 1);
   }
 }
