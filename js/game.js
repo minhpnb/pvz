@@ -261,7 +261,7 @@ function burst(x, y, color, n) {
   }
 }
 function dropSun(x, y, fromSky) {
-  G.suns.push({ x, y: fromSky ? -30 : y, targetY: fromSky ? 130 + Math.random() * 380 : y + 26,
+  G.suns.push({ x: fromSky ? x : x + 36, y: fromSky ? -30 : y, targetY: fromSky ? 130 + Math.random() * 380 : y + 34,
                 t: 0, life: 12, value: STATS.skySunValue, collect: 0 });
 }
 
@@ -532,7 +532,7 @@ function drawZombie(z) {
     ctx.beginPath(); ctx.moveTo(z.x + 6, groundY - 152); ctx.lineTo(z.x + 52, groundY - 138); ctx.lineTo(z.x + 6, groundY - 122); ctx.closePath(); ctx.fill();
   }
   const maxHp = STATS.zombies[z.type].hp + STATS.zombies[z.type].armor;
-  if (z.hp + z.armor < maxHp) drawHpBar(z.x - 30, groundY - 140, 60, (z.hp + z.armor) / maxHp);
+  if (z.hp + z.armor < maxHp) drawHpBar(z.x - 30, groundY - 116, 60, (z.hp + z.armor) / maxHp);
 }
 function drawHpBar(x, y, w, frac) {
   ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(x, y, w, 6);
@@ -633,7 +633,7 @@ canvas.addEventListener("click", e => {
   mouse = canvasPos(e);
   // thu mặt trời trước
   for (const s of G.suns) {
-    if (!s.collect && Math.hypot(s.x - mouse.x, s.y - mouse.y) < 42) {
+    if (!s.collect && Math.hypot(s.x - mouse.x, s.y - mouse.y) < 60) {
       s.collect = 0.001; Snd.sun(); return;
     }
   }
@@ -693,6 +693,7 @@ function showOverlay(html) { overlay.innerHTML = `<div class="panel">${html}</di
 function hideOverlay() { overlay.classList.remove("show"); overlay.innerHTML = ""; }
 function showMenu() {
   screen = "menu"; G = null;
+  document.getElementById("topbar").style.visibility = "hidden";
   document.getElementById("levelname").textContent = "Menu";
   document.getElementById("progress-fill").style.width = "0";
   showOverlay(`<h1>🌻 Cây vs Zombie 🧟</h1>
@@ -716,6 +717,7 @@ function startLevel(idx, isEndless) {
   levelIdx = idx; endless = isEndless;
   newGame(idx, isEndless);
   screen = "playing";
+  document.getElementById("topbar").style.visibility = "visible";
   hideOverlay(); refreshSelection(); updateCards(); updateProgress();
 }
 
