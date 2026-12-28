@@ -374,7 +374,7 @@ const SPRITES = {
   "src": "images/cards.webp",
   "frames": 16,
   "fw": 100,
-  "fh": 120,
+  "fh": 60,
   "order": [
    "SunFlower",
    "Peashooter",
