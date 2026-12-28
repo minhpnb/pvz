@@ -184,15 +184,45 @@ def main():
             manifest[key] = {"src": f"images/{key}.webp", "frames": len(fr), "fw": fw, "fh": fh}
             print(key, manifest[key])
 
-    # cards sheet (100x120 each)
-    cards = [Image.open(os.path.join(SRC, "images/Card/Plants", name + ".webp")).convert("RGBA")
-             for name in CARD_ORDER]
-    cw, ch = cards[0].size
-    sheet = Image.new("RGBA", (cw * len(cards), ch), (0, 0, 0, 0))
-    for i, c in enumerate(cards):
-        sheet.paste(c, (i * cw, 0))
-    sheet.save(os.path.join(IMG_OUT, "cards.webp"), "WEBP", quality=82, method=4)
-    manifest["cards"] = {"src": "images/cards.webp", "frames": len(cards),
+    # cards sheet: composed cells (100x60). The original card art crops several
+    # plants at the cell edges (chomper/jalapeno sideways, ice-shroom cap,
+    # potato-mine/spikeweed at the bottom), so each icon is rebuilt from the
+    # plant's idle sprite, contain-fit with margin on a card-green panel.
+    from PIL import ImageDraw
+    CARD_SPRITE = {"SunFlower": "sunflower_idle", "Peashooter": "peashooter_idle",
+                   "SnowPea": "snowpea_idle", "Repeater": "repeater_idle",
+                   "Threepeater": "threepeater_idle", "GatlingPea": "gatlingpea_idle",
+                   "Torchwood": "torchwood_idle", "WallNut": "wallnut_idleH",
+                   "PotatoMine": "potatomine_idle", "Spikeweed": "spikeweed_idle",
+                   "Squash": "squash_idle", "Chomper": "chomper_idle",
+                   "PuffShroom": "puffshroom_idle", "Jalapeno": "jalapeno_idle",
+                   "IceShroom": "iceshroom_idle", "CherryBomb": "cherrybomb_idle"}
+    cw, ch = 100, 60
+    sheet = Image.new("RGBA", (cw * len(CARD_ORDER), ch), (0, 0, 0, 0))
+    for i, name in enumerate(CARD_ORDER):
+        cell = Image.new("RGBA", (cw, ch), (232, 232, 232, 255))
+        d = ImageDraw.Draw(cell)
+        for y in range(3, ch - 3):  # green gradient panel
+            t = (y - 3) / (ch - 6)
+            d.line([(3, y), (cw - 4, y)],
+                   fill=(int(140 - 50 * t), int(205 - 45 * t), int(70 - 25 * t), 255))
+        d.rectangle([3, 3, cw - 4, ch - 4], outline=(90, 140, 60, 255), width=2)
+        sp = manifest[CARD_SPRITE[name]]
+        src_im = Image.open(os.path.join(ROOT, sp["src"])).convert("RGBA")
+        frame = src_im.crop(((sp.get("off", 0)) * sp["fw"], 0,
+                             (sp.get("off", 0) + 1) * sp["fw"], sp["fh"]))
+        bbox = frame.getchannel("A").getbbox()
+        icon = frame.crop(bbox)
+        scale = min(90 / icon.width, 50 / icon.height)
+        icon = icon.resize((max(1, round(icon.width * scale)),
+                            max(1, round(icon.height * scale))), Image.LANCZOS)
+        x, y = (cw - icon.width) // 2, (ch - icon.height) // 2
+        cell.alpha_composite(icon, (x, y))
+        print(f"card {name}: icon {icon.width}x{icon.height} at ({x},{y}) "
+              f"margins L{x} R{cw - x - icon.width} T{y} B{ch - y - icon.height}")
+        sheet.paste(cell, (i * cw, 0))
+    sheet.save(os.path.join(IMG_OUT, "cards.webp"), "WEBP", quality=90, method=4)
+    manifest["cards"] = {"src": "images/cards.webp", "frames": len(CARD_ORDER),
                          "fw": cw, "fh": ch, "order": CARD_ORDER}
 
     # background (1400x600, same geometry the grid constants were tuned for)
