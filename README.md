@@ -18,12 +18,12 @@ Nút đỏ ở menu. **1 cây trồng sẵn** đối đầu **1000 zombie chỉ 
 - **Cây bắn**: 12 cây có đạn (bắn đậu, đậu băng làm chậm, liên thanh, khế sao, xương rồng, đuôi mèo, nấm khói…) — loại đạn theo cây, số đạn đúng công thức.
 - **Lane** zombie vào (1–5, mặc định lane giữa) và **cột** trồng cây (1–5).
 - **Công thức số đạn/loạt**: Fibonacci (1, 1, 2, 3, 5, 8, 13…), Giai thừa (1, 2, 6, 24, 120, 720, 5040…), Cấp số nhân ×2 / ×3, Cấp số cộng +15 — kèm xem trước 10 loạt đầu và nút preset (Fibonacci cổ điển / Giai thừa hủy diệt / Cấp số nhân ×2).
-- **Tham số**: tổng zombie 100–5000 (mặc định 1000), giây giữa 2 loạt 0.5–5 (mặc định 2.5), offset bỏ qua số đầu dãy 0–5, hệ số sát thương đạn, tốc độ ra zombie 1–30/giây (mặc định 10), tối đa zombie trên sân 30–200 (mặc định 120), loại zombie (thường / nón+xô / hỗn hợp khó / thêm Gargantuar thỉnh thoảng), cây bất tử bật/tắt (bật: zombie đi xuyên qua cây, thua khi vào nhà; tắt: cây bị ăn là thua), xe cắt cỏ ở lane đó bật/tắt.
-- Đạn vẽ thật tối đa 240 viên/loạt cho mượt; phần vượt được quy thành sát thương cộng dồn vào từng viên (HUD vẫn hiện số đạn thật) và sát thương được phân bổ cho zombie phía trước nhất trước. HUD hiện đã ra/đã hạ/trên sân, loạt hiện tại, loạt tới + đếm ngược, tên công thức. Thắng khi hạ đủ tổng số zombie.
+- **Tham số**: tổng zombie 100–5000 (mặc định 1000), giây giữa 2 loạt 0.5–5 (mặc định 1.5; zombie nhanh spawn lùi phải hơn để không tới nhà trước khi loạt đạn kịp lớn), offset bỏ qua số đầu dãy 0–5, hệ số sát thương đạn, tốc độ ra zombie 1–30/giây (mặc định 10), **không giới hạn zombie trên sân** (có thanh trượt trần hiệu năng tùy chọn 0–5000, mặc định 0 = không giới hạn; khi trên 200 zombie game tự vẽ rẻ: bỏ thanh máu trừ ~40 con phía trước, bỏ hiệu ứng lọc màu từng con), loại zombie (thường / nón+xô / hỗn hợp khó / thêm Gargantuar thỉnh thoảng), cây bất tử bật/tắt (bật: zombie đi xuyên qua cây, thua khi vào nhà; tắt: cây bị ăn là thua), xe cắt cỏ ở lane đó bật/tắt.
+- Đạn vẽ thật tối đa 120 viên/loạt, rải thành dòng trong nhịp bắn, không viền đen; cho mượt; phần vượt được quy thành sát thương cộng dồn vào từng viên (HUD vẫn hiện số đạn thật) và sát thương được phân bổ cho zombie phía trước nhất trước. HUD hiện đã ra/đã hạ/trên sân, loạt hiện tại, loạt tới + đếm ngược, tên công thức. Thắng khi hạ đủ tổng số zombie.
 
 ## Chỉ số unit
 
-Số liệu cân bằng tham khảo từ cơ chế Plants vs. Zombies gốc đã điều tra (đậu 20 damage, đậu lửa 40, zombie thường 270 HP…):
+Số liệu cân bằng tham khảo từ cơ chế Plants vs. Zombies gốc đã điều tra (đậu 20 damage, đậu lửa 40, zombie thường 270 HP…). **Tốc độ zombie quy đổi từ MODDED**: Speed gốc 1.6 = 16px/giây trên sân rộng 880px, nhân tỉ lệ 960/880 ≈ 17.5 → làm tròn **18px/giây** cho zombie thường/nón/xô/cửa lưới/đọc báo/bóng bay/Gargantuar/ria mép/vũ công; cờ 24, nhảy sào & bóng bầu dục 35, hộp nhạc 40, Zomboni 27, múa lân 53, vũ công phụ 38, Imp 15, đào hầm 79 dưới đất rồi 18 khi trồi lên; đọc báo nổi điên nhanh gấp 3.4 lần (≈61px/giây):
 
 | Cây | Giá ☀ | HP | Hồi thẻ | Tác dụng |
 |---|---|---|---|---|
@@ -60,24 +60,24 @@ Số liệu cân bằng tham khảo từ cơ chế Plants vs. Zombies gốc đã
 
 | Zombie | HP | Giáp | Tốc độ | Đặc biệt |
 |---|---|---|---|---|
-| Thường | 270 | — | chậm | Cắn 100 dmg/giây |
-| Nón | 270 | +370 | chậm | |
-| Xô | 270 | +1100 | chậm | |
-| Cờ | 270 | — | nhanh | Dẫn đợt sóng lớn |
-| Đọc báo | 270 | +150 (tờ báo) | chậm | Báo rách thì nổi điên, chạy nhanh gấp ~3.4 lần |
-| Nhảy sào | 500 | — | nhanh | Nhảy qua cây đầu tiên gặp |
-| Bóng bầu dục | 270 | +1400 | nhanh | |
-| Cửa lưới | 270 | +1400 | chậm | |
-| Gargantuar | 3000 | — | rất chậm | Đập nát cây thay vì cắn; còn nửa máu thì ném Imp vào sân |
-| Imp | 270 | — | nhanh | Bị Gargantuar ném vào |
-| Bóng bay | 270 | — | vừa | Bay qua mọi cây; chỉ xương rồng/đuôi mèo/cỏ thổi hạ được |
-| Đào hầm | 350 | — | nhanh (dưới đất) | Chui qua sân, trồi lên sau hàng cây rồi ăn ngược lại |
-| Hộp nhạc | 500 | — | nhanh | Nổ 3×3 sau thời gian ngẫu nhiên, giết cả cây lẫn zombie |
-| Vũ công | 500 | — | vừa | Triệu hồi 4 vũ công phụ hình chữ thập |
-| Vũ công phụ | 270 | — | vừa | Được vũ công triệu hồi |
-| Zomboni | 1350 | — | vừa | Xe trượt băng nghiền nát cây, để vệt băng không trồng được 25s |
-| Ria mép | 470 | — | vừa | Trâu hơn zombie thường |
-| Múa lân | 270 | +370 | nhanh | Nhanh và có giáp |
+| Thường | 270 | — | 18px/s | Cắn 100 dmg/giây |
+| Nón | 270 | +370 | 18px/s | |
+| Xô | 270 | +1100 | 18px/s | |
+| Cờ | 270 | — | 24px/s | Dẫn đợt sóng lớn |
+| Đọc báo | 270 | +150 (tờ báo) | 18px/s | Báo rách thì nổi điên, chạy nhanh gấp ~3.4 lần |
+| Nhảy sào | 500 | — | 35px/s | Nhảy qua cây đầu tiên gặp |
+| Bóng bầu dục | 270 | +1400 | 35px/s | |
+| Cửa lưới | 270 | +1400 | 18px/s | |
+| Gargantuar | 3000 | — | 18px/s | Đập nát cây thay vì cắn; còn nửa máu thì ném Imp vào sân |
+| Imp | 270 | — | 15px/s | Bị Gargantuar ném vào |
+| Bóng bay | 270 | — | 18px/s | Bay qua mọi cây; chỉ xương rồng/đuôi mèo/cỏ thổi hạ được |
+| Đào hầm | 350 | — | 79px/s dưới đất, 18px/s khi trồi | Chui qua sân, trồi lên sau hàng cây rồi ăn ngược lại |
+| Hộp nhạc | 500 | — | 40px/s | Nổ 3×3 sau thời gian ngẫu nhiên, giết cả cây lẫn zombie |
+| Vũ công | 500 | — | 18px/s | Triệu hồi 4 vũ công phụ hình chữ thập |
+| Vũ công phụ | 270 | — | 38px/s | Được vũ công triệu hồi |
+| Zomboni | 1350 | — | 27px/s | Xe trượt băng nghiền nát cây, để vệt băng không trồng được 25s |
+| Ria mép | 470 | — | 18px/s | Trâu hơn zombie thường |
+| Múa lân | 270 | +370 | 53px/s | Nhanh và có giáp |
 
 Bắt đầu với 150 mặt trời; mặt trời từ trời rơi mỗi 8 giây.
 
