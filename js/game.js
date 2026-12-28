@@ -65,25 +65,29 @@ const STATS = {
     scaredyshroom:{ name: "Nấm nhát",      cost: 25,  cooldown: 7.5, hp: 300,
                   peas: 1, fireInterval: 1.5, shy: true },
   },
+  // tốc độ px/giây quy đổi từ MODDED: Speed gốc 1.6 -> 16px/s trên sân 880px,
+  // nhân 960/880 ≈ 17.5 -> làm tròn 18; loại nhanh theo hệ số gốc (cờ 2.2,
+  // football/sào 3.2, hộp nhạc 3.6, zomboni 2.5, múa lân 4.8, vũ công phụ 3.5,
+  // imp 1.4, đào hầm dưới đất ~7.2 rồi về 18 khi trồi lên)
   zombies: {
-    normal:    { name: "Zombie thường",    hp: 270,  armor: 0,    speed: 13, bite: 100, biteInterval: 1.0 },
-    cone:      { name: "Zombie nón",       hp: 270,  armor: 370,  speed: 13, bite: 100, biteInterval: 1.0 },
-    bucket:    { name: "Zombie xô",        hp: 270,  armor: 1100, speed: 13, bite: 100, biteInterval: 1.0 },
+    normal:    { name: "Zombie thường",    hp: 270,  armor: 0,    speed: 18, bite: 100, biteInterval: 1.0 },
+    cone:      { name: "Zombie nón",       hp: 270,  armor: 370,  speed: 18, bite: 100, biteInterval: 1.0 },
+    bucket:    { name: "Zombie xô",        hp: 270,  armor: 1100, speed: 18, bite: 100, biteInterval: 1.0 },
     flag:      { name: "Zombie cờ",        hp: 270,  armor: 0,    speed: 24, bite: 100, biteInterval: 1.0 },
-    newspaper: { name: "Zombie đọc báo",   hp: 270,  armor: 150,  speed: 13, bite: 100, biteInterval: 1.0 },
-    polevault: { name: "Zombie nhảy sào",  hp: 500,  armor: 0,    speed: 26, bite: 100, biteInterval: 1.0 },
-    football:  { name: "Zombie bóng bầu dục", hp: 270, armor: 1400, speed: 24, bite: 100, biteInterval: 1.0 },
-    screendoor:{ name: "Zombie cửa lưới",  hp: 270,  armor: 1400, speed: 13, bite: 100, biteInterval: 1.0 },
-    gargantuar:{ name: "Gargantuar",       hp: 3000, armor: 0,    speed: 11, bite: 100, biteInterval: 1.0 },
-    imp:       { name: "Imp",              hp: 270,  armor: 0,    speed: 24, bite: 100, biteInterval: 1.0 },
-    balloon:   { name: "Zombie bóng bay",  hp: 270,  armor: 0,    speed: 16, bite: 100, biteInterval: 1.0 },
-    digger:    { name: "Zombie đào hầm",   hp: 350,  armor: 0,    speed: 30, bite: 100, biteInterval: 1.0 },
-    jack:      { name: "Zombie hộp nhạc",  hp: 500,  armor: 0,    speed: 26, bite: 100, biteInterval: 1.0 },
-    dancer:    { name: "Zombie vũ công",   hp: 500,  armor: 0,    speed: 16, bite: 100, biteInterval: 1.0 },
-    backup:    { name: "Vũ công phụ",      hp: 270,  armor: 0,    speed: 16, bite: 100, biteInterval: 1.0 },
-    zomboni:   { name: "Xe trượt băng Zomboni", hp: 1350, armor: 0, speed: 14, bite: 100, biteInterval: 1.0 },
-    mustache:  { name: "Zombie ria mép",   hp: 470,  armor: 0,    speed: 15, bite: 100, biteInterval: 1.0 },
-    liondance: { name: "Zombie múa lân",   hp: 270,  armor: 370,  speed: 22, bite: 100, biteInterval: 1.0 },
+    newspaper: { name: "Zombie đọc báo",   hp: 270,  armor: 150,  speed: 18, bite: 100, biteInterval: 1.0 },
+    polevault: { name: "Zombie nhảy sào",  hp: 500,  armor: 0,    speed: 35, bite: 100, biteInterval: 1.0 },
+    football:  { name: "Zombie bóng bầu dục", hp: 270, armor: 1400, speed: 35, bite: 100, biteInterval: 1.0 },
+    screendoor:{ name: "Zombie cửa lưới",  hp: 270,  armor: 1400, speed: 18, bite: 100, biteInterval: 1.0 },
+    gargantuar:{ name: "Gargantuar",       hp: 3000, armor: 0,    speed: 18, bite: 100, biteInterval: 1.0 },
+    imp:       { name: "Imp",              hp: 270,  armor: 0,    speed: 15, bite: 100, biteInterval: 1.0 },
+    balloon:   { name: "Zombie bóng bay",  hp: 270,  armor: 0,    speed: 18, bite: 100, biteInterval: 1.0 },
+    digger:    { name: "Zombie đào hầm",   hp: 350,  armor: 0,    speed: 79, bite: 100, biteInterval: 1.0 },
+    jack:      { name: "Zombie hộp nhạc",  hp: 500,  armor: 0,    speed: 40, bite: 100, biteInterval: 1.0 },
+    dancer:    { name: "Zombie vũ công",   hp: 500,  armor: 0,    speed: 18, bite: 100, biteInterval: 1.0 },
+    backup:    { name: "Vũ công phụ",      hp: 270,  armor: 0,    speed: 38, bite: 100, biteInterval: 1.0 },
+    zomboni:   { name: "Xe trượt băng Zomboni", hp: 1350, armor: 0, speed: 27, bite: 100, biteInterval: 1.0 },
+    mustache:  { name: "Zombie ria mép",   hp: 470,  armor: 0,    speed: 18, bite: 100, biteInterval: 1.0 },
+    liondance: { name: "Zombie múa lân",   hp: 270,  armor: 370,  speed: 53, bite: 100, biteInterval: 1.0 },
   },
 };
 const PLANT_ORDER = ["sunflower", "peashooter", "snowpea", "repeater", "threepeater",
@@ -129,31 +133,32 @@ const MAX_SEEDS = 8;
 const CARD_INDEX = Object.fromEntries(PLANT_ORDER.map((t, i) => [t, i]));
 
 /* Màn chơi: total = tổng zombie; hugeAt = mốc (0..1) của đợt sóng lớn;
+   nhịp spawn màn 2-6 đã giãn ~1.4x để bù tốc độ zombie quy đổi MODDED (nhanh hơn trước);
    mix = tỉ lệ loại zombie theo tiến độ [từ mốc, {loại: trọng số}] */
 const LEVELS = [
   { name: "Màn 1 · Sân trước", total: 20, firstDelay: 12, interval: [14.5, 8.5],
     hugeAt: [0.55, 1.0], hugeSize: 4,
     mix: [[0, { normal: 1 }], [0.5, { normal: 3, cone: 1 }]] },
-  { name: "Màn 2 · Báo và sào", total: 32, firstDelay: 10, interval: [11, 6],
+  { name: "Màn 2 · Báo và sào", total: 32, firstDelay: 13, interval: [15.4, 8.4],
     hugeAt: [0.4, 0.75, 1.0], hugeSize: 6,
     mix: [[0, { normal: 2, cone: 1 }], [0.45, { normal: 2, cone: 2, newspaper: 1 }],
           [0.75, { normal: 1, cone: 2, bucket: 1, newspaper: 1, polevault: 1, mustache: 1 }]] },
-  { name: "Màn 3 · Bóng bay trên trời", total: 44, firstDelay: 9, interval: [10, 5.2],
+  { name: "Màn 3 · Bóng bay trên trời", total: 44, firstDelay: 12, interval: [14.0, 7.3],
     hugeAt: [0.33, 0.66, 1.0], hugeSize: 8,
     mix: [[0, { normal: 2, cone: 2, newspaper: 1 }],
           [0.4, { cone: 2, bucket: 1, polevault: 1, screendoor: 1, balloon: 1 }],
           [0.75, { cone: 1, bucket: 1, football: 1, screendoor: 1, balloon: 2, mustache: 1 }]] },
-  { name: "Màn 4 · Đào hầm & vũ công", total: 52, firstDelay: 9, interval: [9.5, 5],
+  { name: "Màn 4 · Đào hầm & vũ công", total: 52, firstDelay: 12, interval: [13.3, 7.0],
     hugeAt: [0.3, 0.6, 0.85, 1.0], hugeSize: 8,
     mix: [[0, { normal: 1, cone: 2, bucket: 1, digger: 1 }],
           [0.35, { cone: 1, bucket: 1, football: 1, balloon: 1, jack: 1, dancer: 1 }],
           [0.75, { bucket: 1, football: 1, screendoor: 1, digger: 1, jack: 1, dancer: 1 }]] },
-  { name: "Màn 5 · Zomboni & múa lân", total: 56, firstDelay: 9, interval: [9, 4.6],
+  { name: "Màn 5 · Zomboni & múa lân", total: 56, firstDelay: 12, interval: [12.6, 6.4],
     hugeAt: [0.3, 0.6, 0.85, 1.0], hugeSize: 9,
     mix: [[0, { cone: 2, bucket: 1, liondance: 1, mustache: 1 }],
           [0.35, { bucket: 1, football: 1, balloon: 1, digger: 1, zomboni: 1 }],
           [0.75, { football: 1, screendoor: 1, jack: 1, dancer: 1, zomboni: 1, gargantuar: 1 }]] },
-  { name: "Màn 6 · Gargantuar & tất cả", total: 64, firstDelay: 8, interval: [8.5, 4.2],
+  { name: "Màn 6 · Gargantuar & tất cả", total: 64, firstDelay: 11, interval: [11.9, 5.9],
     hugeAt: [0.25, 0.5, 0.75, 1.0], hugeSize: 10,
     mix: [[0, { cone: 2, bucket: 1, liondance: 1, balloon: 1 }],
           [0.35, { bucket: 1, football: 1, digger: 1, jack: 1, dancer: 1, zomboni: 1 }],
@@ -185,8 +190,8 @@ const HORDE_MIXES = {
            screendoor: 1, polevault: 1, mustache: 1, liondance: 1, gargantuar: 1 } },
 };
 const HORDE_DEFAULTS = { plant: "peashooter", lane: 2, col: 1, formula: "fibonacci",
-  total: 1000, interval: 2.5, offset: 0, dmgMul: 1, mix: "mixed",
-  spawnRate: 10, maxAlive: 120, invincible: true, mower: false };
+  total: 1000, interval: 1.5, offset: 0, dmgMul: 1, mix: "mixed",
+  spawnRate: 10, maxAlive: 0, invincible: true, mower: false };  // maxAlive 0 = không giới hạn trên sân
 const HORDE_MAX_VISUAL = 120;   // trần đạn vẽ thật mỗi loạt; phần vượt quy thành sát thương
 const HORDE_STREAM_FRAC = 0.8;  // rải đạn vẽ ra trong 80% khoảng giữa 2 loạt (không dồn cục)
 let hordeCfg = { ...HORDE_DEFAULTS };
@@ -196,6 +201,9 @@ function clampNum(v, lo, hi, dflt) {
 }
 function normalizeHordeConfig(raw) {
   const c = { ...HORDE_DEFAULTS, ...(raw || {}) };
+  // cấu hình cũ (trước khi bỏ trần mặc định) lưu maxAlive=120 mặc định cũ -> không giới hạn
+  if (raw && raw.v !== 2 && raw.maxAlive === 120) c.maxAlive = 0;
+  c.v = 2;
   if (!HORDE_PLANTS.includes(c.plant)) c.plant = HORDE_DEFAULTS.plant;
   if (!HORDE_FORMULAS[c.formula]) c.formula = HORDE_DEFAULTS.formula;
   if (!HORDE_MIXES[c.mix]) c.mix = HORDE_DEFAULTS.mix;
@@ -206,7 +214,7 @@ function normalizeHordeConfig(raw) {
   c.offset = Math.round(clampNum(c.offset, 0, 5, 0));
   c.dmgMul = clampNum(c.dmgMul, 0.25, 10, 1);
   c.spawnRate = clampNum(c.spawnRate, 1, 30, HORDE_DEFAULTS.spawnRate);
-  c.maxAlive = Math.round(clampNum(c.maxAlive, 30, 200, HORDE_DEFAULTS.maxAlive));
+  c.maxAlive = Math.round(clampNum(c.maxAlive, 0, 5000, 0));  // 0 = không giới hạn; >0 là trần hiệu năng tùy chọn
   c.invincible = !!c.invincible; c.mower = !!c.mower;
   return c;
 }
@@ -227,9 +235,9 @@ function hordeSeqPreview(cfg, count) {
 }
 function fmtCount(n) { return n >= 1e12 ? n.toExponential(1) : Math.round(n).toLocaleString("vi-VN"); }
 const HORDE_PRESETS = {
-  fibonacci: { label: "🌀 Fibonacci cổ điển", cfg: { formula: "fibonacci", interval: 2.5, offset: 0, spawnRate: 10, mix: "mixed" } },
-  factorial: { label: "💥 Giai thừa hủy diệt", cfg: { formula: "factorial", interval: 2.5, offset: 0, spawnRate: 10, mix: "mixed" } },
-  exp2:      { label: "✖️ Cấp số nhân ×2", cfg: { formula: "exp2", interval: 2.5, offset: 0, spawnRate: 10, mix: "mixed" } },
+  fibonacci: { label: "🌀 Fibonacci cổ điển", cfg: { formula: "fibonacci", interval: 1.5, offset: 0, spawnRate: 10, mix: "mixed" } },
+  factorial: { label: "💥 Giai thừa hủy diệt", cfg: { formula: "factorial", interval: 1.5, offset: 0, spawnRate: 10, mix: "mixed" } },
+  exp2:      { label: "✖️ Cấp số nhân ×2", cfg: { formula: "exp2", interval: 1.5, offset: 0, spawnRate: 10, mix: "mixed" } },
 };
 function hordeProjectileKind(plant) {
   if (plant === "snowpea") return "snow";
@@ -533,7 +541,7 @@ function updatePlant(p, dt) {
         p.fireT = st.magnetInterval; p.state = "attack"; p.stateT = 0.6; Snd.magnet();
         burst(z.x, laneY(z.row) - 90, "#e66", 10);
         if (z.type === "digger" && z.state === "tunnel") emergeDigger(z);
-        else if (z.type === "polevault" && !z.vaulted) { z.vaulted = true; z.speed = 13; }
+        else if (z.type === "polevault" && !z.vaulted) { z.vaulted = true; z.speed = STATS.zombies.normal.speed; }
         else z.armor = 0;
       } else p.fireT = 0.4;
     }
@@ -635,7 +643,7 @@ function magnetTarget(p) {
   return best;
 }
 function emergeDigger(z) {
-  z.state = "walk"; z.dir = 1; z.speed = 15; Snd.digger();
+  z.state = "walk"; z.dir = 1; z.speed = STATS.zombies.normal.speed; Snd.digger();
   burst(z.x, laneY(z.row) - 10, "#8a6238", 16);
 }
 function blowBalloons(p) {
@@ -726,7 +734,7 @@ function bitePlant(z, target, dt) {
   // nấm thôi miên: zombie ăn nấm xong quay sang đánh đồng loại
   if (target.type === "hypnoshroom" && !target.pumpkin) {
     G.grid[target.row][target.col] = null;
-    z.hypno = true; z.dir = 1; z.speed = Math.max(z.speed, 15);
+    z.hypno = true; z.dir = 1; z.speed = Math.max(z.speed, STATS.zombies.normal.speed);
     burst(z.x, laneY(z.row) - 90, "#e8a", 18);
     return;
   }
@@ -1167,6 +1175,10 @@ function draw() {
     if (im.complete && im.naturalWidth) ctx.drawImage(im, m.x - 32, laneY(m.row) - 46, 64, 51);
   }
 
+  // gom zombie theo lane 1 lượt (thay vì filter từng lane); sắp xếp sau->trước
+  const zombieRows = Array.from({ length: ROWS }, () => []);
+  for (const z of G.zombies) if (zombieRows[z.row]) zombieRows[z.row].push(z);
+  for (const row of zombieRows) if (row.length > 1) row.sort((a, b) => b.x - a.x);
   // vẽ theo lane từ trên xuống: cây, đậu, zombie
   for (let r = 0; r < ROWS; r++) {
     for (let c = 0; c < COLS; c++) {
@@ -1187,8 +1199,10 @@ function draw() {
       if (pea.row !== r) continue;
       drawProjectile(pea);
     }
-    const laneZ = G.zombies.filter(z => z.row === r).sort((a, b) => b.x - a.x);
-    for (const z of laneZ) drawZombie(z);
+    const laneZ = zombieRows[r];
+    // đông zombie (>200): chỉ vẽ thanh máu cho ~40 con phía trước nhất của lane
+    const hpFrom = laneZ.length > 200 ? laneZ.length - 40 : 0;
+    for (let i = 0; i < laneZ.length; i++) drawZombie(laneZ[i], i >= hpFrom);
   }
 
   // lửa ớt quét lane
@@ -1226,10 +1240,10 @@ function draw() {
   ctx.restore();
 }
 function drawProjectile(pea) {
-  // đạn to ~2x, viền tối + điểm sáng cho rõ trên nền cỏ
+  // đạn to ~2x, không viền đen/disc tối phía sau; chỉ điểm sáng (+ quầng mềm băng/lửa)
   const baseSize = pea.kind === "fire" ? 42 : pea.kind === "snow" ? 36 :
                pea.kind === "star" ? 40 : (pea.kind === "cactus" || pea.kind === "cattail") ? 38 : 34;
-  // loạt horde lớn: đạn vẽ nhỏ lại (vẫn rõ) để không thành cục đen/xanh che lane
+  // loạt horde lớn: đạn vẽ nhỏ lại (vẫn rõ) để không thành cục đạn che lane
   const size = baseSize * (pea.hordeScale || 1);
   ctx.save();
   ctx.translate(pea.x, pea.y);
@@ -1238,11 +1252,11 @@ function drawProjectile(pea) {
     g.addColorStop(0, "rgba(255,180,60,.85)"); g.addColorStop(1, "rgba(255,80,0,0)");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fill();
   }
-  ctx.fillStyle = pea.kind === "snow" ? "rgba(140,210,255,.35)" : "rgba(30,60,20,.28)";
-  ctx.beginPath(); ctx.arc(0, 0, size * 0.52, 0, 7); ctx.fill();
-  ctx.strokeStyle = pea.horde ? "rgba(20,40,15,.45)" : "rgba(20,40,15,.65)";
-  ctx.lineWidth = pea.horde ? 1.4 : 2.5;
-  ctx.beginPath(); ctx.arc(0, 0, size * 0.52, 0, 7); ctx.stroke();
+  if (pea.kind === "snow") {   // quầng băng mềm, không viền
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, size * 0.62);
+    g.addColorStop(0, "rgba(170,225,255,.45)"); g.addColorStop(1, "rgba(140,210,255,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, size * 0.62, 0, 7); ctx.fill();
+  }
   if (pea.kind === "star") ctx.rotate(performance.now() / 90);
   else if (pea.kind === "cactus" || pea.kind === "cattail")
     ctx.rotate(Math.atan2(pea.vy || 0, pea.vx || 1));
@@ -1353,7 +1367,7 @@ function zombieAnimKey(z) {
     default: return "zombie_" + act;
   }
 }
-function drawZombie(z) {
+function drawZombie(z, showHp) {
   let groundY = laneY(z.row) + 4 + (z.yOff || 0);
   if (z.tossT > 0) groundY -= Math.sin((1 - z.tossT / 0.9) * Math.PI) * 130;
   if (z.state === "jump") groundY -= Math.sin((1 - Math.max(0, z.jumpT) / 0.9) * Math.PI) * 46;
@@ -1362,14 +1376,20 @@ function drawZombie(z) {
   // bù khoảng trống trong suốt dưới chân frame để chân chạm mặt đất lane
   groundY += (ZOMBIE_BOT_PAD[z.type] || 0) * h;
   const fps = z.enraged ? 20 : 12;
+  const many = G && G.zombies.length > 200;   // chế độ vẽ rẻ khi hàng nghìn zombie
+  // đông: mọi zombie dùng chung nhịp khung hình theo đồng hồ vẽ
   const frame = (z.state === "die" || z.state === "dieboom")
-    ? Math.min(SPRITES[key].frames - 1, z.deadT * 13) : z.animT * fps;
+    ? Math.min(SPRITES[key].frames - 1, z.deadT * 13)
+    : (many ? performance.now() / 1000 : z.animT) * fps;
   if (z.type === "balloon" && !z.popped) groundY -= 58;
   if (z.fadeT > 0) ctx.globalAlpha = Math.max(0.15, 1 - z.fadeT / 0.35);
-  if (z.flash > 0) ctx.filter = "brightness(1.7)";
-  else if (z.freezeT > 0) ctx.filter = "hue-rotate(160deg) saturate(2.2) brightness(1.25)";
-  else if (z.hypno) ctx.filter = "hue-rotate(280deg) saturate(1.8)";
-  else if (z.slowT > 0) ctx.filter = "hue-rotate(150deg) saturate(1.6) brightness(1.12)";
+  // ctx.filter theo từng zombie rất đắt khi đông -> bỏ qua ở chế độ vẽ rẻ
+  if (!many) {
+    if (z.flash > 0) ctx.filter = "brightness(1.7)";
+    else if (z.freezeT > 0) ctx.filter = "hue-rotate(160deg) saturate(2.2) brightness(1.25)";
+    else if (z.hypno) ctx.filter = "hue-rotate(280deg) saturate(1.8)";
+    else if (z.slowT > 0) ctx.filter = "hue-rotate(150deg) saturate(1.6) brightness(1.12)";
+  }
   const flip = z.hypno || (z.type === "digger" && z.dir > 0 && z.state !== "tunnel");
   if (z.state === "tunnel") {
     // chỉ thấy đất đội lên + cuốc nhô lên mặt đất
@@ -1386,8 +1406,9 @@ function drawZombie(z) {
     ctx.restore();
   } else drawSheet(ctx, key, frame, z.x, groundY, h);
   ctx.globalAlpha = 1;
-  ctx.filter = "none";
+  if (!many) ctx.filter = "none";
   if (z.state === "die" || z.state === "dieboom") return;
+  if (showHp === false) return;
   const maxHp = STATS.zombies[z.type].hp + STATS.zombies[z.type].armor;
   // thanh máu ngay trên đỉnh đầu thật (trừ khoảng trống trên của frame)
   const headY = groundY - h + (ZOMBIE_TOP_PAD[z.type] || 0) * h;
@@ -1875,13 +1896,15 @@ function updateHorde(dt) {
   const cfg = G.cfg;
   G.time += dt;
   if (G.shake > 0) G.shake -= dt;
-  // sinh zombie CHỈ ở lane đã chọn, tôn trọng trần trên sân
+  // sinh zombie CHỈ ở lane đã chọn; mặc định KHÔNG giới hạn số trên sân
+  // (maxAlive > 0 chỉ là trần hiệu năng tùy chọn người chơi tự đặt)
   if (G.spawned < cfg.total) {
     G.spawnAcc += cfg.spawnRate * dt;
+    let aliveNow = hordeAlive();
     while (G.spawnAcc >= 1 && G.spawned < cfg.total) {
-      if (hordeAlive() >= cfg.maxAlive) { G.spawnAcc = Math.min(G.spawnAcc, 1); break; }
+      if (cfg.maxAlive > 0 && aliveNow >= cfg.maxAlive) { G.spawnAcc = Math.min(G.spawnAcc, 1); break; }
       G.spawnAcc -= 1;
-      const aliveBefore = hordeAlive();
+      const aliveBefore = aliveNow++;
       spawnZombie(hordePickType(cfg), cfg.lane);
       const z = G.zombies[G.zombies.length - 1];
       // rải đoàn zombie trên phần sân phải + đường nhìn thấy được thay vì chồng
@@ -1891,12 +1914,14 @@ function updateHorde(dt) {
       const plantFront = cellX(cfg.col) + CW;
       const minX = Math.min(900, Math.max(560, plantFront + 350));
       const maxX = 985;
-      const queueFrac = Math.min(1, aliveBefore / Math.max(1, cfg.maxAlive));
+      const queueFrac = Math.min(1, aliveBefore / 120);  // mốc rải hàng đợi hình ảnh, không phải trần số lượng
       z.x = minX + queueFrac * (maxX - minX) + (Math.random() * 28 - 14);
+      // zombie nhanh (múa lân 53px/s...) spawn lùi phải hơn để thời gian tới nhà
+      // không ngắn hơn hẳn zombie thường: loạt đạn đầu kịp lớn lên
+      z.x += Math.min(220, Math.max(0, (z.speed - STATS.zombies.normal.speed) * 6));
       z.x = Math.max(minX - 10, Math.min(990, z.x));
       z.yOff = (Math.random() * 30 - 15);
       z.fadeT = 0.35;
-      z.speed *= 0.8;   // spawn gần hơn nên đi chậm 20%: giữ nguyên nhịp ramp của công thức
       if (z.type === "gargantuar") { z.yOff = 0; z.x = Math.min(990, z.x + 24); }
     }
   }
@@ -1981,7 +2006,7 @@ function updateHordeEntities(dt) {
       const before = G.spawned;
       spawnZombie("imp", z.row); G.spawned = before;
       const imp = G.zombies[G.zombies.length - 1];
-      imp.counted = false; imp.speed *= 0.8; imp.x = z.x - 30; imp.tossT = 0.9;
+      imp.counted = false; imp.x = z.x - 30; imp.tossT = 0.9;
       imp.tossFrom = imp.x; imp.tossTo = Math.max(300, z.x - 320);
     }
     if (z.tossT > 0) {
@@ -1991,7 +2016,7 @@ function updateHordeEntities(dt) {
       continue;
     }
     if (z.jumpT > 0) { z.jumpT -= dt; z.x -= 165 * dt; if (z.jumpT <= 0) z.state = "walk"; continue; }
-    if (z.type === "newspaper" && z.enraged && z.speed < 40) z.speed = 13 * 3.4 * 0.8;
+    if (z.type === "newspaper" && z.enraged && z.speed < STATS.zombies.newspaper.speed * 3.4) z.speed = STATS.zombies.newspaper.speed * 3.4;
     const frozen = z.freezeT > 0;
     const speedFactor = frozen ? 0 : (z.slowT > 0 ? 0.5 : 1);
     const plant = G.hordePlant;
@@ -2101,8 +2126,8 @@ function renderHordeConfig() {
           <input id="hc-dmg" type="range" min="0.25" max="5" step="0.25" value="${c.dmgMul}"></label>
         <label>Tốc độ ra zombie <b id="hc-spawn-v">${c.spawnRate}/s</b>
           <input id="hc-spawn" type="range" min="1" max="30" step="1" value="${c.spawnRate}"></label>
-        <label>Tối đa trên sân <b id="hc-alive-v">${c.maxAlive}</b>
-          <input id="hc-alive" type="range" min="30" max="200" step="10" value="${c.maxAlive}"></label>
+        <label>Trần hiệu năng trên sân <b id="hc-alive-v">${c.maxAlive > 0 ? fmtCount(c.maxAlive) : "Không giới hạn"}</b>
+          <input id="hc-alive" type="range" min="0" max="5000" step="50" value="${c.maxAlive}"></label>
         <label>Loại zombie
           <select id="hc-mix">${Object.entries(HORDE_MIXES).map(([k, m]) =>
             `<option value="${k}"${c.mix === k ? " selected" : ""}>${m.name}</option>`).join("")}</select></label>
@@ -2144,7 +2169,7 @@ function renderHordeConfig() {
   bind("hc-offset", "offset", v => parseInt(v, 10), "hc-offset-v", v => v);
   bind("hc-dmg", "dmgMul", v => parseFloat(v), "hc-dmg-v", v => "×" + v);
   bind("hc-spawn", "spawnRate", v => parseInt(v, 10), "hc-spawn-v", v => v + "/s");
-  bind("hc-alive", "maxAlive", v => parseInt(v, 10), "hc-alive-v", v => v);
+  bind("hc-alive", "maxAlive", v => parseInt(v, 10), "hc-alive-v", v => v > 0 ? fmtCount(v) : "Không giới hạn");
   bind("hc-mix", "mix", v => v);
   bind("hc-inv", "invincible", v => !!v);
   bind("hc-mower", "mower", v => !!v);
