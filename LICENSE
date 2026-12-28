@@ -22,12 +22,16 @@ SOFTWARE.
 
 ---
 
-IMPORTANT NOTE ON IMAGES
+IMPORTANT NOTE ON IMAGES AND AUDIO
 
 The MIT license above covers only the original code written for this
-repository. It does NOT cover the images in the images/ directory. Those
-images were taken from https://github.com/yangyunhe369/h5-game-plantsVSzombies
-and depict Plants vs. Zombies characters and artwork, which are the
-intellectual property of PopCap Games / Electronic Arts (EA). No rights to
-those images are granted here. This is an unofficial, noncommercial fan game,
-not affiliated with or endorsed by PopCap Games or EA.
+repository. It does NOT cover the images in images/ or the sounds in audio/.
+Those assets were taken from Plants-vs-Zombies-MODDED/game
+(https://github.com/Plants-vs-Zombies-MODDED/game) by ROBINET13 & Clay
+(clay.rip), dual-licensed under PolyForm Noncommercial License 1.0.0 and the
+Changjiang River License (Version 3, July 2020), and depict Plants vs.
+Zombies characters and artwork, which are the intellectual property of
+PopCap Games / Electronic Arts (EA). No rights to those assets are granted
+here. This is an unofficial, noncommercial fan game for entertainment/lab
+experimentation only, not affiliated with or endorsed by PopCap, EA, or the
+MODDED team. See ATTRIBUTION.md for the Required Notice.
