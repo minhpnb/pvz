@@ -607,6 +607,14 @@ function draw() {
   const bg = IMGS.background;
   if (bg.complete && bg.naturalWidth) ctx.drawImage(bg, 80, 0, 1200, 600, 0, 0, W, H);
   else { ctx.fillStyle = "#79a843"; ctx.fillRect(0, 0, W, H); }
+  // ô cỏ caro vẽ chồng theo đúng lưới: nền gốc caro rất mờ, dễ mất ở một số màn
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    ctx.fillStyle = (r + c) % 2 ? "rgba(0,60,0,.10)" : "rgba(255,255,220,.07)";
+    ctx.fillRect(cellX(c), cellY(r), CW, CH);
+  }
+  ctx.strokeStyle = "rgba(20,60,10,.18)"; ctx.lineWidth = 1;
+  for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(cellX(c) + .5, GY); ctx.lineTo(cellX(c) + .5, GY + ROWS * CH); ctx.stroke(); }
+  for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(GX, cellY(r) + .5); ctx.lineTo(GX + COLS * CW, cellY(r) + .5); ctx.stroke(); }
   if (!G) { ctx.restore(); return; }
 
   // ô hover / bóng cây sắp trồng
@@ -697,7 +705,7 @@ const PLANT_FPS = { sunflower: 10, peashooter: 12, snowpea: 12, repeater: 12,
   iceshroom: 10, cherrybomb: 11 };
 const PLANT_H = { sunflower: 80, peashooter: 74, snowpea: 74, repeater: 74,
   threepeater: 82, gatlingpea: 82, torchwood: 82, wallnut: 76, potatomine: 56,
-  spikeweed: 34, squash: 96, chomper: 92, puffshroom: 58, jalapeno: 84,
+  spikeweed: 34, squash: 96, chomper: 92, puffshroom: 64, jalapeno: 84,
   iceshroom: 76, cherrybomb: 84 };
 function drawPlantSprite(type, cx, groundY, animT, anim, bright) {
   const key = `${type}_${anim}`;
@@ -706,8 +714,8 @@ function drawPlantSprite(type, cx, groundY, animT, anim, bright) {
   drawSheet(ctx, key, animT * PLANT_FPS[type], cx, groundY, PLANT_H[type]);
   ctx.filter = "none";
 }
-const ZOMBIE_H = { normal: 128, cone: 128, bucket: 128, flag: 128, newspaper: 132,
-  polevault: 138, football: 138, screendoor: 132, gargantuar: 196, imp: 104 };
+const ZOMBIE_H = { normal: 142, cone: 142, bucket: 142, flag: 142, newspaper: 146,
+  polevault: 152, football: 152, screendoor: 146, gargantuar: 214, imp: 116 };
 function zombieAnimKey(z) {
   if (z.state === "die") return "zombie_die";
   if (z.state === "dieboom") return "zombie_dieboom";
@@ -731,7 +739,8 @@ function drawZombie(z) {
   if (z.tossT > 0) groundY -= Math.sin((1 - z.tossT / 0.9) * Math.PI) * 130;
   if (z.state === "jump") groundY -= Math.sin((1 - Math.max(0, z.jumpT) / 0.9) * Math.PI) * 46;
   const key = zombieAnimKey(z);
-  const h = ZOMBIE_H[z.type] || 128;
+  const h = ZOMBIE_H[z.type] || 142;
+  if (z.type === "gargantuar" && z.tossT <= 0) groundY += 7;  // chân chạm mặt đất lane
   const fps = z.enraged ? 20 : 12;
   const frame = (z.state === "die" || z.state === "dieboom")
     ? Math.min(SPRITES[key].frames - 1, z.deadT * 13) : z.animT * fps;
@@ -771,9 +780,10 @@ function buildCards() {
     const st = STATS.plants[type];
     const b = document.createElement("button");
     b.className = "card"; b.title = `${st.name} — ${st.cost} mặt trời`;
-    const cv = document.createElement("canvas"); cv.width = 100; cv.height = 44;
+    const cv = document.createElement("canvas"); cv.width = 120; cv.height = 66;
     b.appendChild(cv);
-    const cost = document.createElement("div"); cost.className = "cost"; cost.textContent = "☀ " + st.cost;
+    const cost = document.createElement("div"); cost.className = "cost";
+    cost.innerHTML = '<span class="sun-ico">☀</span>' + st.cost;
     const cd = document.createElement("div"); cd.className = "cd";
     b.appendChild(cost); b.appendChild(cd);
     b.onclick = () => selectCard(type, b);
@@ -787,8 +797,11 @@ function drawCardArt() {
   if (!im.complete || !im.naturalWidth) { setTimeout(drawCardArt, 200); return; }
   for (const type of PLANT_ORDER) {
     const { cv } = cardEls[type], c2 = cv.getContext("2d");
-    c2.clearRect(0, 0, 100, 44);
-    c2.drawImage(im, CARD_INDEX[type] * 100, 0, 100, 60, 0, 0, 100, 44);
+    c2.clearRect(0, 0, 120, 66);
+    // ô thẻ gốc 100x120 = nửa trên màu (100x60) + nửa dưới xám; vẽ contain-fit
+    // nguyên nửa màu, giữ tỉ lệ, căn giữa — không ép dẹt/không cắt icon
+    const sc = Math.min(120 / 100, 66 / 60), dw = 100 * sc, dh = 60 * sc;
+    c2.drawImage(im, CARD_INDEX[type] * 100, 0, 100, 60, (120 - dw) / 2, (66 - dh) / 2, dw, dh);
   }
 }
 function selectCard(type, btn) {

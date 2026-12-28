@@ -4,7 +4,7 @@ const SPRITES = {
   "src": "images/sunflower_idle.webp",
   "frames": 18,
   "fw": 73,
-  "fh": 148
+  "fh": 74
  },
  "peashooter_idle": {
   "src": "images/peashooter_idle.webp",
