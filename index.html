@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cây vs Zombie — PvZ fan game</title>
+<link rel="preload" as="image" href="images/cards.webp" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -12,13 +13,6 @@
     <div id="sunbox" title="Mặt trời">☀️ <span id="suncount">150</span></div>
     <div id="cards"></div>
     <button id="shovel" title="Xẻng: nhổ cây" aria-label="Xẻng: nhổ cây"><svg viewBox="21 2 22 44" aria-hidden="true"><path d="M30 4a5 5 0 0 1 5 5v4h-6V9a5 5 0 0 1 1-5z" fill="#c98a4b" stroke="#4a3018" stroke-width="2"/><rect x="30.5" y="12" width="3" height="14" fill="#a9713a" stroke="#4a3018"/><path d="M24 26h16c0 9-3.5 16-8 18-4.5-2-8-9-8-18z" fill="#d7dde3" stroke="#4a3018" stroke-width="2"/><path d="M32 28v13" stroke="#9aa7b1" stroke-width="2"/></svg></button>
-    <div id="controls">
-      <button id="btn-pause" title="Tạm dừng / tiếp tục">⏸️</button>
-      <button id="btn-speed" title="Tốc độ game">1×</button>
-      <button id="btn-sound" title="Âm thanh">🔊</button>
-      <button id="btn-restart" title="Chơi lại màn">↻</button>
-      <button id="btn-menu" title="Về menu">☰</button>
-    </div>
   </div>
   <div id="stage">
     <canvas id="game" width="1000" height="600"></canvas>
@@ -28,6 +22,13 @@
     <span id="levelname">Màn 1</span>
     <div id="progress"><div id="progress-fill"></div><span id="progress-flags"></span></div>
     <span id="hint">Chọn thẻ cây rồi bấm vào ô cỏ để trồng. Bấm mặt trời để thu.</span>
+    <div id="controls">
+      <button id="btn-pause" title="Tạm dừng / tiếp tục" aria-label="Tạm dừng / tiếp tục"><span class="ico">⏸️</span><span class="lbl">Dừng</span></button>
+      <button id="btn-speed" title="Tốc độ game" aria-label="Tốc độ game"><span class="ico">1×</span><span class="lbl">Tốc độ</span></button>
+      <button id="btn-sound" title="Âm thanh" aria-label="Âm thanh"><span class="ico">🔊</span><span class="lbl">Âm thanh</span></button>
+      <button id="btn-restart" title="Chơi lại màn" aria-label="Chơi lại màn"><span class="ico">↻</span><span class="lbl">Chơi lại</span></button>
+      <button id="btn-menu" title="Về menu" aria-label="Về menu"><span class="ico">☰</span><span class="lbl">Menu</span></button>
+    </div>
   </div>
 </div>
 <script src="js/sprites-data.js"></script>
