@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cây vs Zombie — PvZ fan game</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="wrap">
+  <div id="topbar">
+    <div id="sunbox" title="Mặt trời">☀️ <span id="suncount">150</span></div>
+    <div id="cards"></div>
+    <button id="shovel" title="Xẻng: nhổ cây">🪏</button>
+    <div id="controls">
+      <button id="btn-pause" title="Tạm dừng / tiếp tục">⏸️</button>
+      <button id="btn-speed" title="Tốc độ game">1×</button>
+      <button id="btn-sound" title="Âm thanh">🔊</button>
+      <button id="btn-restart" title="Chơi lại màn">↻</button>
+      <button id="btn-menu" title="Về menu">☰</button>
+    </div>
+  </div>
+  <div id="stage">
+    <canvas id="game" width="1000" height="600"></canvas>
+    <div id="overlay"></div>
+  </div>
+  <div id="bottombar">
+    <span id="levelname">Màn 1</span>
+    <div id="progress"><div id="progress-fill"></div><span id="progress-flags"></span></div>
+    <span id="hint">Chọn thẻ cây rồi bấm vào ô cỏ để trồng. Bấm mặt trời để thu.</span>
+  </div>
+</div>
+<script src="js/sprites-data.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
