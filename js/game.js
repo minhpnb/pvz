@@ -188,6 +188,7 @@ const HORDE_MIXES = {
   gargantuar: { name: "Hỗn hợp + Gargantuar thỉnh thoảng",
     mix: { normal: 3, cone: 3, newspaper: 2, bucket: 2, football: 1,
            screendoor: 1, polevault: 1, mustache: 1, liondance: 1, gargantuar: 1 } },
+  gargantuarOnly: { name: "👹 Chỉ Gargantuar", mix: { gargantuar: 1 } },
 };
 const HORDE_DEFAULTS = { plant: "peashooter", lane: 2, col: 1, formula: "fibonacci",
   total: 1000, interval: 1.5, offset: 0, dmgMul: 1, mix: "mixed",
@@ -238,6 +239,8 @@ const HORDE_PRESETS = {
   fibonacci: { label: "🌀 Fibonacci cổ điển", cfg: { formula: "fibonacci", interval: 1.5, offset: 0, spawnRate: 10, mix: "mixed" } },
   factorial: { label: "💥 Giai thừa hủy diệt", cfg: { formula: "factorial", interval: 1.5, offset: 0, spawnRate: 10, mix: "mixed" } },
   exp2:      { label: "✖️ Cấp số nhân ×2", cfg: { formula: "exp2", interval: 1.5, offset: 0, spawnRate: 10, mix: "mixed" } },
+  gargantuar: { label: "👹 1000 Gargantuar", cfg: { formula: "factorial", total: 1000, lane: 2,
+    interval: 1.5, offset: 0, spawnRate: 10, mix: "gargantuarOnly" } },
 };
 function hordeProjectileKind(plant) {
   if (plant === "snowpea") return "snow";
