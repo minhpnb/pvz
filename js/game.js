@@ -42,6 +42,28 @@ const STATS = {
                   fuse: 0.8, damage: 20, freezeTime: 4 },
     cherrybomb: { name: "Bom cherry",      cost: 150, cooldown: 35,  hp: 300,
                   fuse: 1.0, damage: 1800, radiusCells: 1 },
+    splitpea:   { name: "Đậu hai đầu",     cost: 125, cooldown: 7.5, hp: 300,
+                  peas: 1, fireInterval: 1.5, backward: true },
+    cactus:     { name: "Xương rồng",      cost: 125, cooldown: 7.5, hp: 300,
+                  peas: 1, fireInterval: 1.5, peaKind: "cactus" },
+    blover:     { name: "Cỏ ba lá thổi",   cost: 100, cooldown: 15,  hp: 300, fuse: 0.5 },
+    garlic:     { name: "Tỏi",             cost: 50,  cooldown: 7.5, hp: 400 },
+    hypnoshroom:{ name: "Nấm thôi miên",   cost: 75,  cooldown: 20,  hp: 300 },
+    doomshroom: { name: "Nấm tận thế",     cost: 125, cooldown: 35,  hp: 300,
+                  fuse: 0.8, damage: 1800, radiusCells: 2, craterTime: 60 },
+    magnetshroom:{ name: "Nấm nam châm",   cost: 100, cooldown: 7.5, hp: 300, magnetInterval: 8 },
+    pumpkin:    { name: "Bí ngô vỏ",       cost: 125, cooldown: 20,  hp: 4000 },
+    twinsunflower:{ name: "Hướng dương đôi", cost: 150, cooldown: 15, hp: 300,
+                  sunValue: 50, sunInterval: 24, firstSunDelay: 7 },
+    starfruit:  { name: "Khế sao",         cost: 125, cooldown: 7.5, hp: 300,
+                  peas: 1, fireInterval: 1.5, star: true },
+    fumeshroom: { name: "Nấm khói",        cost: 75,  cooldown: 7.5, hp: 300,
+                  fumeInterval: 1.5, rangeCells: 4, damage: 20 },
+    tallnut:    { name: "Óc chó cao",      cost: 125, cooldown: 20,  hp: 8000 },
+    cattail:    { name: "Cỏ đuôi mèo",     cost: 225, cooldown: 15,  hp: 300,
+                  peas: 2, fireInterval: 1.5, peaKind: "cattail" },
+    scaredyshroom:{ name: "Nấm nhát",      cost: 25,  cooldown: 7.5, hp: 300,
+                  peas: 1, fireInterval: 1.5, shy: true },
   },
   zombies: {
     normal:    { name: "Zombie thường",    hp: 270,  armor: 0,    speed: 13, bite: 100, biteInterval: 1.0 },
@@ -54,33 +76,74 @@ const STATS = {
     screendoor:{ name: "Zombie cửa lưới",  hp: 270,  armor: 1400, speed: 13, bite: 100, biteInterval: 1.0 },
     gargantuar:{ name: "Gargantuar",       hp: 3000, armor: 0,    speed: 11, bite: 100, biteInterval: 1.0 },
     imp:       { name: "Imp",              hp: 270,  armor: 0,    speed: 24, bite: 100, biteInterval: 1.0 },
+    balloon:   { name: "Zombie bóng bay",  hp: 270,  armor: 0,    speed: 16, bite: 100, biteInterval: 1.0 },
+    digger:    { name: "Zombie đào hầm",   hp: 350,  armor: 0,    speed: 30, bite: 100, biteInterval: 1.0 },
+    jack:      { name: "Zombie hộp nhạc",  hp: 500,  armor: 0,    speed: 26, bite: 100, biteInterval: 1.0 },
+    dancer:    { name: "Zombie vũ công",   hp: 500,  armor: 0,    speed: 16, bite: 100, biteInterval: 1.0 },
+    backup:    { name: "Vũ công phụ",      hp: 270,  armor: 0,    speed: 16, bite: 100, biteInterval: 1.0 },
+    zomboni:   { name: "Xe trượt băng Zomboni", hp: 1350, armor: 0, speed: 14, bite: 100, biteInterval: 1.0 },
+    mustache:  { name: "Zombie ria mép",   hp: 470,  armor: 0,    speed: 15, bite: 100, biteInterval: 1.0 },
+    liondance: { name: "Zombie múa lân",   hp: 270,  armor: 370,  speed: 22, bite: 100, biteInterval: 1.0 },
   },
 };
 const PLANT_ORDER = ["sunflower", "peashooter", "snowpea", "repeater", "threepeater",
   "gatlingpea", "torchwood", "wallnut", "potatomine", "spikeweed", "squash", "chomper",
-  "puffshroom", "jalapeno", "iceshroom", "cherrybomb"];
+  "puffshroom", "jalapeno", "iceshroom", "cherrybomb", "splitpea", "cactus", "blover",
+  "garlic", "hypnoshroom", "doomshroom", "magnetshroom", "pumpkin", "twinsunflower",
+  "starfruit", "fumeshroom", "tallnut", "cattail", "scaredyshroom"];
+const PLANT_DESC = {
+  sunflower: "+25 mặt trời mỗi 24s", peashooter: "1 đậu/1.5s, 20 dmg",
+  snowpea: "Đậu băng làm chậm 50% trong 4s", repeater: "2 đậu/1.5s",
+  threepeater: "Bắn cả 3 lane kề", gatlingpea: "4 đậu/1.5s",
+  torchwood: "Đậu qua gốc thành đậu lửa 40 dmg", wallnut: "Tường 4000 HP",
+  potatomine: "Kích hoạt sau 14s, nổ 1800 dmg", spikeweed: "20 dmg/s, không bị ăn",
+  squash: "Đè bẹp zombie phía trước", chomper: "Nuốt zombie, tiêu hóa 30s",
+  puffshroom: "Miễn phí, bắn tầm 3 ô", jalapeno: "Đốt sạch cả lane",
+  iceshroom: "Đóng băng mọi zombie 4s", cherrybomb: "Nổ 3×3 ô, 1800 dmg",
+  splitpea: "Bắn đậu cả trước lẫn sau", cactus: "Gai bắn hạ zombie bóng bay",
+  blover: "Thổi bay mọi zombie bóng bay", garlic: "Zombie cắn tỏi sẽ đổi lane",
+  hypnoshroom: "Zombie ăn nấm sẽ quay sang đánh đồng loại",
+  doomshroom: "Nổ 5×5 ô, để lại hố 60s không trồng được",
+  magnetshroom: "Hút giáp kim loại / cuốc / sào của zombie gần",
+  pumpkin: "Vỏ bí 4000 HP trồng chồng lên cây khác",
+  twinsunflower: "+50 mặt trời mỗi 24s", starfruit: "Bắn sao 5 hướng",
+  fumeshroom: "Khói xuyên qua mọi zombie 4 ô trước mặt",
+  tallnut: "Tường cao 8000 HP", cattail: "Gai tự tìm mục tiêu, hạ bóng bay",
+  scaredyshroom: "Rẻ, bắn xa nhưng trốn khi zombie tới gần",
+};
+const MAX_SEEDS = 8;
 const CARD_INDEX = Object.fromEntries(PLANT_ORDER.map((t, i) => [t, i]));
 
 /* Màn chơi: total = tổng zombie; hugeAt = mốc (0..1) của đợt sóng lớn;
    mix = tỉ lệ loại zombie theo tiến độ [từ mốc, {loại: trọng số}] */
 const LEVELS = [
-  { name: "Màn 1 · Sân trước", total: 20, firstDelay: 12, interval: [13, 7],
+  { name: "Màn 1 · Sân trước", total: 20, firstDelay: 12, interval: [14.5, 8.5],
     hugeAt: [0.55, 1.0], hugeSize: 4,
     mix: [[0, { normal: 1 }], [0.5, { normal: 3, cone: 1 }]] },
   { name: "Màn 2 · Báo và sào", total: 32, firstDelay: 10, interval: [11, 6],
     hugeAt: [0.4, 0.75, 1.0], hugeSize: 6,
     mix: [[0, { normal: 2, cone: 1 }], [0.45, { normal: 2, cone: 2, newspaper: 1 }],
-          [0.75, { normal: 1, cone: 2, bucket: 1, newspaper: 1, polevault: 1 }]] },
-  { name: "Màn 3 · Cửa lưới & bóng bầu dục", total: 44, firstDelay: 9, interval: [10, 5.2],
+          [0.75, { normal: 1, cone: 2, bucket: 1, newspaper: 1, polevault: 1, mustache: 1 }]] },
+  { name: "Màn 3 · Bóng bay trên trời", total: 44, firstDelay: 9, interval: [10, 5.2],
     hugeAt: [0.33, 0.66, 1.0], hugeSize: 8,
     mix: [[0, { normal: 2, cone: 2, newspaper: 1 }],
-          [0.4, { cone: 2, bucket: 1, polevault: 1, screendoor: 1 }],
-          [0.75, { cone: 1, bucket: 1, football: 1, screendoor: 1, newspaper: 1 }]] },
-  { name: "Màn 4 · Gargantuar", total: 48, firstDelay: 9, interval: [9.5, 5],
+          [0.4, { cone: 2, bucket: 1, polevault: 1, screendoor: 1, balloon: 1 }],
+          [0.75, { cone: 1, bucket: 1, football: 1, screendoor: 1, balloon: 2, mustache: 1 }]] },
+  { name: "Màn 4 · Đào hầm & vũ công", total: 52, firstDelay: 9, interval: [9.5, 5],
     hugeAt: [0.3, 0.6, 0.85, 1.0], hugeSize: 8,
-    mix: [[0, { normal: 1, cone: 2, bucket: 1 }],
-          [0.35, { cone: 1, bucket: 1, football: 1, screendoor: 1, polevault: 1 }],
-          [0.75, { bucket: 1, football: 1, screendoor: 1, gargantuar: 1 }]] },
+    mix: [[0, { normal: 1, cone: 2, bucket: 1, digger: 1 }],
+          [0.35, { cone: 1, bucket: 1, football: 1, balloon: 1, jack: 1, dancer: 1 }],
+          [0.75, { bucket: 1, football: 1, screendoor: 1, digger: 1, jack: 1, dancer: 1 }]] },
+  { name: "Màn 5 · Zomboni & múa lân", total: 56, firstDelay: 9, interval: [9, 4.6],
+    hugeAt: [0.3, 0.6, 0.85, 1.0], hugeSize: 9,
+    mix: [[0, { cone: 2, bucket: 1, liondance: 1, mustache: 1 }],
+          [0.35, { bucket: 1, football: 1, balloon: 1, digger: 1, zomboni: 1 }],
+          [0.75, { football: 1, screendoor: 1, jack: 1, dancer: 1, zomboni: 1, gargantuar: 1 }]] },
+  { name: "Màn 6 · Gargantuar & tất cả", total: 64, firstDelay: 8, interval: [8.5, 4.2],
+    hugeAt: [0.25, 0.5, 0.75, 1.0], hugeSize: 10,
+    mix: [[0, { cone: 2, bucket: 1, liondance: 1, balloon: 1 }],
+          [0.35, { bucket: 1, football: 1, digger: 1, jack: 1, dancer: 1, zomboni: 1 }],
+          [0.75, { football: 1, screendoor: 1, balloon: 1, gargantuar: 1, zomboni: 1, dancer: 1 }]] },
 ];
 
 /* ---------------- lưới sân ---------------- */
@@ -114,7 +177,10 @@ const Snd = {
     gulp: "gulp", boom: "explosion", groan: "groan", mower: "lawnmower",
     win: "winmusic", lose: "losemusic", mine: "potato_mine", jalapeno: "jalapeno",
     frozen: "frozen", squash: "squash_hmm", vault: "polevault", rip: "newspaper_rip",
-    throwImp: "RVthrow", firepea: "firepea", puff: "puff", awooga: "awooga" },
+    throwImp: "RVthrow", firepea: "firepea", puff: "puff", awooga: "awooga",
+    balloonPop: "balloon_pop", blover: "blover", digger: "digger_zombie",
+    jack: "jackinthebox", dancer: "dancer", doom: "doomshroom",
+    magnet: "magnetshroom", star: "seastar_roll" },
   playFile(name) {
     if (this.muted) return false;
     const base = this.FILE_MAP[name];
@@ -166,6 +232,14 @@ const Snd = {
   firepea() { this.playFile("firepea"); },
   puff() { if (!this.playFile("puff")) this.shoot(); },
   awooga() { this.playFile("awooga"); },
+  balloonPop() { this.playFile("balloonPop"); },
+  blover() { if (!this.playFile("blover")) this.noise(0.5, 0.15, 900); },
+  digger() { this.playFile("digger"); },
+  jack() { if (!this.playFile("jack")) this.boom(); },
+  dancer() { this.playFile("dancer"); },
+  doom() { if (!this.playFile("doom")) this.boom(); },
+  magnet() { this.playFile("magnet"); },
+  star() { if (!this.playFile("star")) this.shoot(); },
   gulp() { this.playFile("gulp"); },
   groan() { if (!this.playFile("groan")) this.tone(90 + Math.random() * 40, 0.7, "sawtooth", 0.035, 60); },
   mower() { if (!this.playFile("mower")) this.noise(0.8, 0.15, 2000); },
@@ -180,23 +254,27 @@ let G = null;               // state của màn đang chơi
 let screen = "menu";        // menu | playing | paused | win | lose
 let levelIdx = 0, endless = false;
 let selected = null;        // loại cây đang chọn / "shovel" / null
+let chosenSeeds = null;     // tối đa 8 thẻ mang vào màn (màn chọn thẻ)
+let pickerSel = [];         // lựa chọn đang sửa ở màn chọn thẻ
 let mouse = { x: -1, y: -1 };
 let speedMul = 1;
 
 function newGame(idx, isEndless) {
   const lv = isEndless
     ? { name: "Sống sót vô tận", total: Infinity, firstDelay: 8, interval: [8, 2.2],
-        hugeAt: [], hugeSize: 10, mix: [[0, { normal: 2, cone: 2, bucket: 1, newspaper: 1, polevault: 1 }]] }
+        hugeAt: [], hugeSize: 10, mix: [[0, { normal: 2, cone: 2, bucket: 1, newspaper: 1, polevault: 1, balloon: 1, digger: 1, jack: 1, dancer: 1, liondance: 1 }]] }
     : LEVELS[idx];
   G = {
     lv, time: 0, sun: STATS.startSun,
     grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
-    zombies: [], peas: [], suns: [], mowers: [], particles: [], banners: [], effects: [],
+    zombies: [], peas: [], suns: [], mowers: [], particles: [], banners: [], effects: [], craters: [], iceCells: [],
     cooldowns: {}, spawned: 0, killed: 0,
     spawnTimer: lv.firstDelay, skyTimer: 5, hugeDone: new Set(), nextHugeEndless: 45,
     banner: null, shake: 0, over: false,
   };
   for (const k of PLANT_ORDER) G.cooldowns[k] = 0;
+  if (!chosenSeeds || !chosenSeeds.length) chosenSeeds = quickPickSeeds(idx, isEndless);
+  buildCards();
   for (let r = 0; r < ROWS; r++) G.mowers.push({ row: r, x: 104, state: "ready" });
   selected = null;
   document.getElementById("levelname").textContent = lv.name;
@@ -229,15 +307,27 @@ function spawnZombie(type, row) {
     type, row: row !== undefined ? row : (Math.random() * ROWS) | 0,
     x: 1010 + Math.random() * 60, hp: st.hp, armor: st.armor,
     speed: st.speed * (0.9 + Math.random() * 0.2),
-    state: "walk", animT: Math.random() * 10, biteT: 0, flash: 0, deadT: 0,
+    state: type === "digger" ? "tunnel" : "walk", animT: Math.random() * 10,
+    biteT: 0, flash: 0, deadT: 0,
     slowT: 0, freezeT: 0, enraged: false, vaulted: false, jumpT: 0,
     smashT: 0, threwImp: false, tossT: 0,
+    hypno: false, popped: false, garlicT: 0, dir: -1,
+    jackT: type === "jack" ? 9 + Math.random() * 8 : 0,
+    summonT: type === "dancer" ? 3.5 : 0, crushT: 0,
   });
   G.spawned++;
 }
-function damageZombie(z, dmg, boom) {
+function damageZombie(z, dmg, boom, opts) {
   if (z.state === "die" || z.state === "dieboom") return;
-  if (z.armor > 0) { const absorbed = Math.min(z.armor, dmg); z.armor -= absorbed; dmg -= absorbed; }
+  opts = opts || {};
+  // bóng bay: chỉ gai xương rồng / đuôi mèo chọc nổ được, đậu thường bay qua
+  if (z.type === "balloon" && !z.popped && opts.popBalloon) {
+    z.popped = true; Snd.balloonPop();
+    burst(z.x, laneY(z.row) - 120, "#f66", 14);
+    return;
+  }
+  const bypass = opts.pierceArmor && z.type === "screendoor";
+  if (z.armor > 0 && !bypass) { const absorbed = Math.min(z.armor, dmg); z.armor -= absorbed; dmg -= absorbed; }
   if (z.type === "newspaper" && !z.enraged && z.armor <= 0) {
     z.enraged = true; z.speed *= 3.4; Snd.rip();
   }
@@ -256,11 +346,22 @@ function plantAt(type, row, col) {
   G.grid[row][col] = p;
   return p;
 }
-function zombieAhead(row, fromX) {
+function hostile(z) { return !z.hypno && z.state !== "die" && z.state !== "dieboom"; }
+function zombieAhead(row, fromX, includeBalloon) {
   let best = null;
   for (const z of G.zombies) {
-    if (z.row !== row || z.state === "die" || z.state === "dieboom") continue;
+    if (z.row !== row || !hostile(z) || z.state === "tunnel") continue;
+    if (z.type === "balloon" && !z.popped && !includeBalloon) continue;
     if (z.x > fromX && z.x < 990 && (!best || z.x < best.x)) best = z;
+  }
+  return best;
+}
+function zombieBehind(row, fromX) {
+  let best = null;
+  for (const z of G.zombies) {
+    if (z.row !== row || !hostile(z) || z.state === "tunnel") continue;
+    if (z.type === "balloon" && !z.popped) continue;
+    if (z.x < fromX && z.x > 60 && (!best || z.x > best.x)) best = z;
   }
   return best;
 }
@@ -268,30 +369,75 @@ function updatePlant(p, dt) {
   const st = STATS.plants[p.type];
   p.animT += dt; if (p.flash > 0) p.flash -= dt;
   const cx = cellX(p.col) + CW / 2;
-  if (p.type === "sunflower") {
+  if (p.type === "sunflower" || p.type === "twinsunflower") {
     p.sunT -= dt;
-    if (p.sunT <= 0) { p.sunT = st.sunInterval; dropSun(cx + (Math.random() * 30 - 15), laneY(p.row) - 70, false); }
+    if (p.sunT <= 0) { p.sunT = st.sunInterval; dropSun(cx + (Math.random() * 30 - 15), laneY(p.row) - 70, false, st.sunValue); }
   } else if (st.peas) {
     const rows = st.lanes === 3 ? [p.row - 1, p.row, p.row + 1].filter(r => r >= 0 && r < ROWS) : [p.row];
     const range = st.rangeCells ? cx + st.rangeCells * CW : 990;
-    const hasTarget = rows.some(r => { const z = zombieAhead(r, cx); return z && z.x <= range; });
-    if (p.burstLeft > 0) {
+    const inclBalloon = p.type === "cactus" || p.type === "cattail";
+    let hasTarget;
+    if (p.type === "cattail") hasTarget = G.zombies.some(z => hostile(z) && z.state !== "tunnel" && z.x < 990);
+    else if (st.star) hasTarget = G.zombies.some(z => hostile(z) && z.state !== "tunnel" &&
+      !(z.type === "balloon" && !z.popped) && z.x > 60 && z.x < 990 &&
+      Math.abs(z.row - p.row) <= 2);
+    else hasTarget = rows.some(r => { const z = zombieAhead(r, cx, inclBalloon); return z && z.x <= range; }) ||
+      (st.backward && !!zombieBehind(p.row, cx));
+    // nấm nhát trốn khi zombie tới sát
+    const shy = st.shy && G.zombies.some(z => z.row === p.row && hostile(z) &&
+      z.state !== "tunnel" && Math.abs(z.x - cx) < CW * 1.6);
+    p.state = shy ? "cry" : (p.state === "cry" ? "idle" : p.state);
+    if (!shy && p.burstLeft > 0) {
       p.burstT -= dt;
-      if (p.burstT <= 0) { for (const r of rows) firePea(p, r); p.burstLeft--; p.burstT = 0.18; }
-    } else {
+      if (p.burstT <= 0) { fireVolley(p, rows); p.burstLeft--; p.burstT = 0.18; }
+    } else if (!shy) {
       p.fireT -= dt;
       if (p.fireT <= 0 && hasTarget) {
         p.fireT = st.fireInterval; p.burstLeft = st.peas - 1; p.burstT = 0.18;
-        for (const r of rows) firePea(p, r);
-        p.state = "attack"; p.stateT = 0.45;
+        fireVolley(p, rows);
+        if (p.state !== "cry") { p.state = "attack"; p.stateT = 0.45; }
       }
     }
     if (p.state === "attack") { p.stateT -= dt; if (p.stateT <= 0) p.state = "idle"; }
-  } else if (p.type === "cherrybomb" || p.type === "jalapeno" || p.type === "iceshroom") {
+  } else if (p.type === "fumeshroom") {
+    p.fireT -= dt;
+    const range = cx + st.rangeCells * CW;
+    const targets = G.zombies.filter(z => z.row === p.row && hostile(z) &&
+      z.state !== "tunnel" && !(z.type === "balloon" && !z.popped) &&
+      z.x > cx && z.x - 30 <= range);
+    if (p.fireT <= 0 && targets.length) {
+      p.fireT = st.fumeInterval; p.state = "attack"; p.stateT = 0.4;
+      for (const z of targets) damageZombie(z, st.damage, false, { pierceArmor: true });
+      Snd.puff();
+      for (let i = 0; i < 10; i++)
+        G.particles.push({ x: cx + 20 + Math.random() * st.rangeCells * CW * 0.8,
+          y: laneY(p.row) - 40 + (Math.random() * 36 - 18), vx: 90, vy: -8,
+          life: 0.45, t: 0, color: "rgba(190,150,230,.8)", r: 6 + Math.random() * 7 });
+    }
+    if (p.state === "attack") { p.stateT -= dt; if (p.stateT <= 0) p.state = "idle"; }
+  } else if (p.type === "magnetshroom") {
+    p.fireT -= dt;
+    if (p.fireT <= 0) {
+      const z = magnetTarget(p);
+      if (z) {
+        p.fireT = st.magnetInterval; p.state = "attack"; p.stateT = 0.6; Snd.magnet();
+        burst(z.x, laneY(z.row) - 90, "#e66", 10);
+        if (z.type === "digger" && z.state === "tunnel") emergeDigger(z);
+        else if (z.type === "polevault" && !z.vaulted) { z.vaulted = true; z.speed = 13; }
+        else z.armor = 0;
+      } else p.fireT = 0.4;
+    }
+    if (p.state === "attack") { p.stateT -= dt; if (p.stateT <= 0) p.state = "idle"; }
+  } else if (p.type === "cherrybomb" || p.type === "jalapeno" || p.type === "iceshroom" ||
+             p.type === "blover" || p.type === "doomshroom") {
     p.stateT += dt;
+    if (p.type === "blover" && p.state !== "attack") p.state = "attack";
+    if (p.type === "doomshroom" && p.stateT > 0.3) p.state = "attack";
     if (p.stateT >= st.fuse) {
       if (p.type === "cherrybomb") explodeCherry(p);
       else if (p.type === "jalapeno") burnLane(p);
+      else if (p.type === "blover") blowBalloons(p);
+      else if (p.type === "doomshroom") explodeDoom(p);
       else freezeAll(p);
     }
   } else if (p.type === "potatomine") {
@@ -308,7 +454,8 @@ function updatePlant(p, dt) {
     }
   } else if (p.type === "spikeweed") {
     for (const z of G.zombies) {
-      if (z.row === p.row && z.state !== "die" && z.state !== "dieboom" &&
+      if (z.row === p.row && hostile(z) && z.state !== "tunnel" &&
+          !(z.type === "balloon" && !z.popped) &&
           z.x - 20 > cellX(p.col) && z.x - 20 < cellX(p.col) + CW) {
         damageZombie(z, st.dps * dt);
       }
@@ -333,7 +480,7 @@ function updatePlant(p, dt) {
     } else {
       const front = cellX(p.col) + CW;
       const z = zombieAhead(p.row, cx);
-      if (z && z.type !== "gargantuar" && z.x - 28 <= front + st.reach) {
+      if (z && z.type !== "gargantuar" && z.type !== "zomboni" && z.x - 28 <= front + st.reach) {
         z.state = "die"; z.deadT = 0; z.hp = 0; z.armor = 0; G.killed++;
         p.state = "attack"; p.stateT = 0.55; Snd.chomp(); setTimeout(() => Snd.gulp(), 350);
         burst(z.x - 20, laneY(p.row) - 60, "#7a4", 10);
@@ -341,16 +488,76 @@ function updatePlant(p, dt) {
     }
   }
 }
-function firePea(p, row) {
+function fireVolley(p, rows) {
   const st = STATS.plants[p.type];
-  G.peas.push({ row, x: cellX(p.col) + CW - 6, y: laneY(row) - 52,
-                kind: st.peaKind || "normal", maxX: st.rangeCells ? cellX(p.col) + CW + st.rangeCells * CW : W + 20 });
+  if (st.star) {
+    // khế sao bắn 5 hướng: sau, lên, xuống, chéo lên-phải, chéo xuống-phải
+    const cx = cellX(p.col) + CW / 2, cy = laneY(p.row) - 52, v = STATS.peaSpeed;
+    for (const [vx, vy] of [[-v, 0], [0, -v], [0, v], [v * 0.72, -v * 0.72], [v * 0.72, v * 0.72]])
+      G.peas.push({ row: p.row, x: cx, y: cy, vx, vy, kind: "star", maxX: W + 30 });
+    Snd.star();
+    return;
+  }
+  for (const r of rows) firePea(p, r, 1);
+  if (st.backward) firePea(p, p.row, -1);
+}
+function firePea(p, row, dir) {
+  const st = STATS.plants[p.type];
+  const kind = st.peaKind || "normal";
+  G.peas.push({ row, dir: dir || 1,
+                x: dir < 0 ? cellX(p.col) + 6 : cellX(p.col) + CW - 6,
+                y: laneY(row) - 52, vx: (dir || 1) * STATS.peaSpeed, vy: 0, kind,
+                maxX: st.rangeCells ? cellX(p.col) + CW + st.rangeCells * CW : W + 20 });
   if (p.type === "puffshroom") Snd.puff(); else Snd.shoot();
+}
+function magnetTarget(p) {
+  const cx = cellX(p.col) + CW / 2;
+  let best = null, bestD = 1e9;
+  for (const z of G.zombies) {
+    if (!hostile(z) || Math.abs(z.row - p.row) > 2 || Math.abs(z.x - cx) > CW * 3.2) continue;
+    const metal = (["bucket", "football", "screendoor"].includes(z.type) && z.armor > 0) ||
+      (z.type === "digger" && z.state === "tunnel") ||
+      (z.type === "polevault" && !z.vaulted && z.state !== "jump");
+    if (!metal) continue;
+    const d = Math.abs(z.x - cx) + Math.abs(z.row - p.row) * CW;
+    if (d < bestD) { bestD = d; best = z; }
+  }
+  return best;
+}
+function emergeDigger(z) {
+  z.state = "walk"; z.dir = 1; z.speed = 15; Snd.digger();
+  burst(z.x, laneY(z.row) - 10, "#8a6238", 16);
+}
+function blowBalloons(p) {
+  for (const z of G.zombies) {
+    if (!hostile(z)) continue;
+    if (z.type === "balloon" && !z.popped) {
+      z.state = "die"; z.deadT = 0; z.hp = 0; G.killed++; Snd.balloonPop();
+      burst(z.x, laneY(z.row) - 130, "#f66", 16);
+    } else if (z.state !== "tunnel") z.x = Math.min(1010, z.x + 46);
+  }
+  G.grid[p.row][p.col] = null; Snd.blover();
+  burst(cellX(p.col) + 35, laneY(p.row) - 60, "#bfe8ff", 24);
+}
+function explodeDoom(p) {
+  const st = STATS.plants.doomshroom;
+  for (const z of G.zombies) {
+    if (!hostile(z)) continue;
+    if (Math.abs(z.row - p.row) <= st.radiusCells &&
+        z.x > cellX(p.col - st.radiusCells) && z.x < cellX(p.col + st.radiusCells + 1))
+      damageZombie(z, st.damage, true);
+  }
+  G.craters.push({ row: p.row, col: p.col, t: st.craterTime });
+  G.grid[p.row][p.col] = null;
+  G.shake = 0.45; Snd.doom();
+  burst(cellX(p.col) + 35, laneY(p.row) - 50, "#a6f", 46);
+  burst(cellX(p.col) + 35, laneY(p.row) - 50, "#333", 30);
 }
 function explodeCherry(p) {
   const st = STATS.plants.cherrybomb;
   const cx = cellX(p.col) + CW / 2, cy = laneY(p.row) - 40;
   for (const z of G.zombies) {
+    if (!hostile(z)) continue;
     if (Math.abs(z.row - p.row) <= st.radiusCells &&
         z.x > cellX(p.col - st.radiusCells) && z.x < cellX(p.col + st.radiusCells + 1)) {
       damageZombie(z, st.damage, true);
@@ -362,7 +569,7 @@ function explodeCherry(p) {
 }
 function burnLane(p) {
   const st = STATS.plants.jalapeno;
-  for (const z of G.zombies) if (z.row === p.row) damageZombie(z, st.damage, true);
+  for (const z of G.zombies) if (z.row === p.row && hostile(z)) damageZombie(z, st.damage, true);
   G.effects.push({ kind: "jalapeno_fire", row: p.row, t: 0, dur: 1.1 });
   G.grid[p.row][p.col] = null;
   G.shake = 0.3; Snd.jalapeno();
@@ -370,7 +577,7 @@ function burnLane(p) {
 function freezeAll(p) {
   const st = STATS.plants.iceshroom;
   for (const z of G.zombies) {
-    if (z.state === "die" || z.state === "dieboom") continue;
+    if (!hostile(z)) continue;
     z.freezeT = Math.max(z.freezeT, st.freezeTime);
     damageZombie(z, st.damage);
   }
@@ -385,9 +592,44 @@ function burst(x, y, color, n) {
                        life: 0.5 + Math.random() * 0.6, t: 0, color, r: 2 + Math.random() * 4 });
   }
 }
-function dropSun(x, y, fromSky) {
+function dropSun(x, y, fromSky, value) {
   G.suns.push({ x: fromSky ? x : x + 36, y: fromSky ? -30 : y, targetY: fromSky ? 130 + Math.random() * 380 : y + 34,
-                t: 0, life: 12, value: STATS.skySunValue, collect: 0 });
+                t: 0, life: 12, value: value || STATS.skySunValue, collect: 0 });
+}
+
+function bitePlant(z, target, dt) {
+  z.biteT -= dt * (z.slowT > 0 ? 0.5 : 1);
+  if (z.biteT > 0) return;
+  z.biteT = STATS.zombies[z.type].biteInterval;
+  Snd.bite();
+  // nấm thôi miên: zombie ăn nấm xong quay sang đánh đồng loại
+  if (target.type === "hypnoshroom" && !target.pumpkin) {
+    G.grid[target.row][target.col] = null;
+    z.hypno = true; z.dir = 1; z.speed = Math.max(z.speed, 15);
+    burst(z.x, laneY(z.row) - 90, "#e8a", 18);
+    return;
+  }
+  const dmg = STATS.zombies[z.type].bite;
+  if (target.pumpkin) {  // vỏ bí chịu đòn trước
+    target.pumpkin.hp -= dmg; target.flash = 0.1;
+    if (target.pumpkin.hp <= 0) target.pumpkin = null;
+  } else {
+    target.hp -= dmg; target.flash = 0.1;
+    if (target.hp <= 0) {
+      G.grid[target.row][target.col] = null;
+      burst(cellX(target.col) + 35, laneY(target.row) - 40, "#4a7", 14);
+      return;
+    }
+  }
+  // tỏi: zombie cắn phải sẽ đổi sang lane kề
+  if (target.type === "garlic" && z.garlicT <= 0) {
+    const opts = [z.row - 1, z.row + 1].filter(r => r >= 0 && r < ROWS);
+    if (opts.length) {
+      z.row = opts[(Math.random() * opts.length) | 0];
+      z.garlicT = 4;
+      burst(z.x, laneY(z.row) - 80, "#e8e0c0", 10);
+    }
+  }
 }
 
 /* ---------------- cập nhật ---------------- */
@@ -427,31 +669,63 @@ function update(dt) {
     const p = G.grid[r][c]; if (p) updatePlant(p, dt);
   }
 
-  // đậu
+  // đậu / gai / sao
   for (let i = G.peas.length - 1; i >= 0; i--) {
     const pea = G.peas[i];
-    pea.x += STATS.peaSpeed * dt;
+    if (pea.kind === "cattail") {  // gai đuôi mèo tự tìm mục tiêu
+      let tgt = null, bd = 1e9;
+      for (const z of G.zombies) {
+        if (!hostile(z) || z.state === "tunnel" || z.x > 1000) continue;
+        const d = Math.hypot(z.x - pea.x, (laneY(z.row) - (z.type === "balloon" && !z.popped ? 120 : 60)) - pea.y);
+        const score = d - (z.type === "balloon" && !z.popped ? 500 : 0);
+        if (score < bd) { bd = score; tgt = z; }
+      }
+      if (tgt) {
+        const ty = laneY(tgt.row) - (tgt.type === "balloon" && !tgt.popped ? 120 : 60);
+        const a = Math.atan2(ty - pea.y, tgt.x - pea.x), cur = Math.atan2(pea.vy, pea.vx);
+        let da = a - cur;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        const na = cur + Math.max(-6 * dt, Math.min(6 * dt, da));
+        pea.vx = Math.cos(na) * STATS.peaSpeed; pea.vy = Math.sin(na) * STATS.peaSpeed;
+        pea.target = tgt;
+      }
+    }
+    pea.x += (pea.vx !== undefined ? pea.vx : STATS.peaSpeed) * dt;
+    pea.y += (pea.vy || 0) * dt;
+    pea.row = Math.max(0, Math.min(ROWS - 1, Math.floor((pea.y - GY) / CH)));
     // qua gốc lửa: đậu thường -> đậu lửa (40 dmg), đậu băng -> đậu thường
-    const pcol = Math.floor((pea.x - GX) / CW);
-    if (pcol >= 0 && pcol < COLS) {
-      const cellPlant = G.grid[pea.row][pcol];
-      if (cellPlant && cellPlant.type === "torchwood" && pea.torchCol !== pcol) {
-        pea.torchCol = pcol;
-        if (pea.kind === "normal") { pea.kind = "fire"; Snd.firepea(); }
-        else if (pea.kind === "snow") pea.kind = "normal";
+    if ((pea.vx || 0) > 0 && (pea.kind === "normal" || pea.kind === "snow")) {
+      const pcol = Math.floor((pea.x - GX) / CW);
+      if (pcol >= 0 && pcol < COLS) {
+        const cellPlant = G.grid[pea.row][pcol];
+        if (cellPlant && cellPlant.type === "torchwood" && pea.torchCol !== pcol) {
+          pea.torchCol = pcol;
+          if (pea.kind === "normal") { pea.kind = "fire"; Snd.firepea(); }
+          else pea.kind = "normal";
+        }
       }
     }
     let hit = null;
     for (const z of G.zombies) {
-      if (z.row !== pea.row || z.state === "die" || z.state === "dieboom") continue;
-      if (pea.x >= z.x - 34 && pea.x <= z.x + 30) { hit = z; break; }
+      if (!hostile(z) || z.state === "tunnel") continue;
+      const balloonUp = z.type === "balloon" && !z.popped;
+      if (balloonUp && pea.kind !== "cactus" && pea.kind !== "cattail") continue;
+      if (pea.kind === "cattail" || pea.kind === "star") {
+        const zy = laneY(z.row) - (balloonUp ? 120 : 60);
+        if (Math.hypot(z.x - 10 - pea.x, zy - pea.y) < 42) { hit = z; break; }
+      } else if (z.row === pea.row && pea.x >= z.x - 34 && pea.x <= z.x + 30) { hit = z; break; }
     }
     if (hit) {
-      damageZombie(hit, pea.kind === "fire" ? STATS.firePeaDamage : STATS.peaDamage);
+      const pop = hit.type === "balloon" && !hit.popped;
+      damageZombie(hit, pea.kind === "fire" ? STATS.firePeaDamage : STATS.peaDamage,
+                   false, { popBalloon: pop });
       if (pea.kind === "snow") hit.slowT = Math.max(hit.slowT, 4);
-      Snd.splat(); G.peas.splice(i, 1);
+      Snd.splat();
+      burst(pea.x, pea.y, pea.kind === "snow" ? "#bfe8ff" : pea.kind === "fire" ? "#f80" : "#9d5", 7);
+      G.peas.splice(i, 1);
     }
-    else if (pea.x > (pea.maxX || W + 20)) G.peas.splice(i, 1);
+    else if (pea.x > (pea.maxX || W + 20) || pea.x < 30 || pea.y < 10 || pea.y > H - 5) G.peas.splice(i, 1);
   }
 
   // zombie
@@ -487,8 +761,83 @@ function update(dt) {
       if (z.jumpT <= 0) z.state = "walk";
       continue;
     }
+    if (z.garlicT > 0) z.garlicT -= dt;
     const frozen = z.freezeT > 0;
     const speedFactor = frozen ? 0 : (z.slowT > 0 ? 0.5 : 1);
+    // zombie bị thôi miên: đi ngược lại, cắn đồng loại
+    if (z.hypno) {
+      let foe = null;
+      for (const o of G.zombies) {
+        if (o === z || !hostile(o) || o.state === "tunnel" || o.row !== z.row) continue;
+        if (o.type === "balloon" && !o.popped) continue;
+        if (Math.abs(o.x - z.x) < 46 && (!foe || o.x < foe.x)) foe = o;
+      }
+      if (foe && !frozen) {
+        z.state = "attack"; z.biteT -= dt;
+        if (z.biteT <= 0) { z.biteT = 1.0; damageZombie(foe, 100); Snd.bite(); }
+      } else { z.state = "walk"; z.x += z.speed * speedFactor * dt; }
+      continue;
+    }
+    // bóng bay: bay qua mọi cây, chỉ thua khi vào nhà
+    if (z.type === "balloon" && !z.popped) {
+      z.state = "walk"; z.x -= z.speed * speedFactor * dt;
+      if (z.x < 66) return gameOver(false);
+      continue;
+    }
+    // đào hầm: chui dưới đất qua sân, trồi lên sau hàng cây rồi đi ngược lại
+    if (z.state === "tunnel") {
+      z.x -= z.speed * speedFactor * dt;
+      if (Math.random() < dt * 6) burst(z.x, laneY(z.row) - 4, "#8a6238", 2);
+      if (z.x <= GX + 30) emergeDigger(z);
+      continue;
+    }
+    // hộp nhạc: nổ sau thời gian ngẫu nhiên
+    if (z.type === "jack" && !frozen) {
+      z.jackT -= dt;
+      if (z.jackT <= 0 && z.x < 980) {
+        Snd.jack(); G.shake = 0.35;
+        burst(z.x, laneY(z.row) - 60, "#f80", 40);
+        for (let r = z.row - 1; r <= z.row + 1; r++)
+          for (let c = 0; c < COLS; c++) {
+            const pl = r >= 0 && r < ROWS ? G.grid[r][c] : null;
+            if (pl && Math.abs(cellX(c) + 35 - z.x) < CW * 1.5) G.grid[r][c] = null;
+          }
+        for (const o of G.zombies)
+          if (o !== z && hostile(o) && Math.abs(o.row - z.row) <= 1 && Math.abs(o.x - z.x) < CW * 1.5)
+            damageZombie(o, 1800, true);
+        z.state = "dieboom"; z.deadT = 0; z.hp = 0; G.killed++;
+        continue;
+      }
+    }
+    // vũ công: triệu hồi vũ công phụ hình chữ thập
+    if (z.type === "dancer" && !frozen) {
+      z.summonT -= dt;
+      if (z.summonT <= 0) {
+        z.summonT = 7;
+        const spots = [[z.row - 1, z.x], [z.row + 1, z.x], [z.row, z.x - 76], [z.row, z.x + 76]];
+        let summoned = false;
+        for (const [r, x] of spots) {
+          if (r < 0 || r >= ROWS || x > 1000) continue;
+          if (G.zombies.some(o => o.type === "backup" && o.row === r && Math.abs(o.x - x) < 40)) continue;
+          const before = G.spawned;
+          spawnZombie("backup", r); G.spawned = before;
+          G.zombies[G.zombies.length - 1].x = x;
+          burst(x, laneY(r) - 20, "#c9a", 8); summoned = true;
+        }
+        if (summoned) Snd.dancer();
+      }
+    }
+    // đào hầm đã trồi: đi sang phải, ăn cây từ phía sau
+    if (z.type === "digger" && z.dir > 0) {
+      const col = Math.floor((z.x + 26 - GX) / CW);
+      const target = (col >= 0 && col < COLS) ? G.grid[z.row][col] : null;
+      if (target && target.type !== "spikeweed" && z.x + 26 > cellX(col)) {
+        z.state = "attack";
+        if (!frozen) bitePlant(z, target, dt);
+      } else { z.state = "walk"; z.x += z.speed * speedFactor * dt; }
+      if (z.x > 1040) G.zombies.splice(i, 1);
+      continue;
+    }
     // cây chắn phía trước? (cỏ gai không ăn được)
     const front = z.x - 30;
     const col = Math.floor((front - GX) / CW);
@@ -499,34 +848,37 @@ function update(dt) {
     }
     if (target && z.type === "polevault" && !z.vaulted && !frozen) {
       z.vaulted = true; z.state = "jump"; z.jumpT = 0.9; Snd.vault();
-    } else if (target && z.type === "gargantuar") {
+    } else if (target && (z.type === "gargantuar" || z.type === "zomboni")) {
       z.state = "attack";
       if (!frozen) {
         z.smashT += dt;
-        if (z.smashT >= 0.9) {
+        if (z.smashT >= (z.type === "zomboni" ? 0.45 : 0.9)) {
           z.smashT = 0;
-          G.grid[target.row][target.col] = null; G.shake = 0.25; Snd.boom();
+          if (target.pumpkin) target.pumpkin = null;
+          else G.grid[target.row][target.col] = null;
+          G.shake = 0.25; Snd.boom();
           burst(cellX(target.col) + 35, laneY(target.row) - 40, "#4a7", 18);
         }
       }
     } else if (target) {
       z.state = "attack";
-      if (!frozen) {
-        z.biteT -= dt * (z.slowT > 0 ? 0.5 : 1);
-        if (z.biteT <= 0) {
-          z.biteT = STATS.zombies[z.type].biteInterval;
-          target.hp -= STATS.zombies[z.type].bite; target.flash = 0.1; Snd.bite();
-          if (target.hp <= 0) { G.grid[target.row][target.col] = null; burst(cellX(target.col) + 35, laneY(target.row) - 40, "#4a7", 14); }
-        }
-      }
+      if (!frozen) bitePlant(z, target, dt);
     } else {
       z.state = "walk";
       z.x -= z.speed * speedFactor * dt;
+      if (z.type === "zomboni") {
+        const col = Math.floor((z.x - GX) / CW);
+        if (col >= 0 && col < COLS &&
+            !G.iceCells.some(c => c.row === z.row && c.col === col))
+          G.iceCells.push({ row: z.row, col, t: 25 });
+      }
     }
     // xe cắt cỏ / thua
     const mower = G.mowers[z.row];
-    if (z.x < 138 && mower.state === "ready") { mower.state = "running"; Snd.mower(); }
-    if (z.x < 66) { return gameOver(false); }
+    const fliesOrTunnels = (z.type === "balloon" && !z.popped) || z.state === "tunnel";
+    if (!z.hypno && !fliesOrTunnels && z.x < 138 && mower.state === "ready") { mower.state = "running"; Snd.mower(); }
+    if (!z.hypno && z.x < 66) { return gameOver(false); }
+    if (z.hypno && z.x > 1030) G.zombies.splice(i, 1);
   }
 
   // hiệu ứng (lửa ớt)
@@ -535,12 +887,24 @@ function update(dt) {
     if (G.effects[i].t >= G.effects[i].dur) G.effects.splice(i, 1);
   }
 
+  // hố doom / vệt băng zomboni
+  for (const c of G.craters) {
+    drawSheet(ctx, "crater", 0, cellX(c.col) + CW / 2, laneY(c.row) + 2, 34);
+    ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.font = "700 13px sans-serif"; ctx.textAlign = "center";
+    ctx.fillText(Math.ceil(c.t) + "s", cellX(c.col) + CW / 2, laneY(c.row) - 30);
+  }
+  for (const c of G.iceCells) {
+    ctx.fillStyle = "rgba(170,220,255,.45)";
+    ctx.fillRect(cellX(c.col) + 2, cellY(c.row) + CH - 26, CW - 4, 22);
+  }
+
   // xe cắt cỏ
   for (const m of G.mowers) {
     if (m.state !== "running") continue;
     m.x += 430 * dt;
     for (const z of G.zombies) {
-      if (z.row === m.row && z.state !== "die" && z.state !== "dieboom" && Math.abs(z.x - m.x) < 46) {
+      if (z.row === m.row && hostile(z) && z.state !== "tunnel" &&
+          !(z.type === "balloon" && !z.popped) && Math.abs(z.x - m.x) < 46) {
         z.state = "die"; z.deadT = 0; z.hp = 0; G.killed++;
       }
     }
@@ -567,8 +931,15 @@ function update(dt) {
     if (pt.t >= pt.life) G.particles.splice(i, 1);
   }
 
-  // thắng
-  if (!endless && G.spawned >= lv.total && G.zombies.length === 0 && !G.over) gameOver(true);
+  for (let i = G.craters.length - 1; i >= 0; i--) {
+    G.craters[i].t -= dt; if (G.craters[i].t <= 0) G.craters.splice(i, 1);
+  }
+  for (let i = G.iceCells.length - 1; i >= 0; i--) {
+    G.iceCells[i].t -= dt; if (G.iceCells[i].t <= 0) G.iceCells.splice(i, 1);
+  }
+
+  // thắng (zombie đã thôi miên không tính)
+  if (!endless && G.spawned >= lv.total && !G.zombies.some(z => hostile(z)) && !G.over) gameOver(true);
   updateProgress();
 }
 function startHugeWave(size) {
@@ -594,7 +965,7 @@ function gameOver(won) {
        <div class="row"><button id="ov-again">Thử lại</button>
        <button id="ov-menu" class="alt">Về menu</button></div>`);
   const next = document.getElementById("ov-next");
-  if (next) next.onclick = () => startLevel(levelIdx + 1, false);
+  if (next) next.onclick = () => { pickerSel = chosenSeeds ? [...chosenSeeds] : []; showPicker(levelIdx + 1, false); };
   document.getElementById("ov-again").onclick = () => startLevel(levelIdx, endless);
   document.getElementById("ov-menu").onclick = showMenu;
 }
@@ -620,7 +991,11 @@ function draw() {
   // ô hover / bóng cây sắp trồng
   const cell = mouseCell();
   if (screen === "playing" && selected && cell) {
-    const ok = selected === "shovel" ? !!G.grid[cell.r][cell.c] : !G.grid[cell.r][cell.c];
+    const blocked = G.craters.some(c => c.row === cell.r && c.col === cell.c) ||
+                    G.iceCells.some(c => c.row === cell.r && c.col === cell.c);
+    const occ = G.grid[cell.r][cell.c];
+    const ok = selected === "shovel" ? !!occ
+      : !blocked && (!occ || (selected === "pumpkin" && !occ.pumpkin && occ.type !== "spikeweed"));
     ctx.fillStyle = ok ? "rgba(255,255,255,.28)" : "rgba(255,40,40,.35)";
     ctx.fillRect(cellX(cell.c), cellY(cell.r), CW, CH);
     if (selected !== "shovel" && ok) {
@@ -643,12 +1018,19 @@ function draw() {
       const p = G.grid[r][c]; if (!p) continue;
       const key = plantAnimKey(p);
       drawPlantSprite(p.type, cellX(c) + CW / 2, laneY(r), p.animT, key, p.flash > 0 ? 1.6 : 1);
-      if (p.type === "wallnut" || p.hp < p.maxHp) drawHpBar(cellX(c) + 8, laneY(r) - 86, CW - 16, p.hp / p.maxHp);
+      if (p.pumpkin) {
+        const f = p.pumpkin.hp / p.pumpkin.maxHp;
+        ctx.globalAlpha = 0.96;
+        drawSheet(ctx, f > 0.66 ? "pumpkin_idle" : f > 0.33 ? "pumpkin_idleM" : "pumpkin_idleL",
+                  p.animT * 10, cellX(c) + CW / 2, laneY(r) + 2, 62);
+        ctx.globalAlpha = 1;
+        drawHpBar(cellX(c) + 8, laneY(r) - 92, CW - 16, f);
+      } else if (p.type === "wallnut" || p.type === "tallnut" || p.hp < p.maxHp)
+        drawHpBar(cellX(c) + 8, laneY(r) - 86, CW - 16, p.hp / p.maxHp);
     }
     for (const pea of G.peas) {
       if (pea.row !== r) continue;
-      const key = pea.kind === "snow" ? "pea_snow" : pea.kind === "fire" ? "pea_fire" : "pea";
-      drawSheet(ctx, key, 0, pea.x, pea.y + 9, 18);
+      drawProjectile(pea);
     }
     const laneZ = G.zombies.filter(z => z.row === r).sort((a, b) => b.x - a.x);
     for (const z of laneZ) drawZombie(z);
@@ -688,6 +1070,37 @@ function draw() {
   }
   ctx.restore();
 }
+function drawProjectile(pea) {
+  // đạn to ~2x, viền tối + điểm sáng cho rõ trên nền cỏ
+  const size = pea.kind === "fire" ? 42 : pea.kind === "snow" ? 36 :
+               pea.kind === "star" ? 40 : (pea.kind === "cactus" || pea.kind === "cattail") ? 38 : 34;
+  ctx.save();
+  ctx.translate(pea.x, pea.y);
+  if (pea.kind === "fire") {
+    const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 30);
+    g.addColorStop(0, "rgba(255,180,60,.85)"); g.addColorStop(1, "rgba(255,80,0,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = pea.kind === "snow" ? "rgba(140,210,255,.35)" : "rgba(30,60,20,.28)";
+  ctx.beginPath(); ctx.arc(0, 0, size * 0.52, 0, 7); ctx.fill();
+  ctx.strokeStyle = "rgba(20,40,15,.65)"; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.arc(0, 0, size * 0.52, 0, 7); ctx.stroke();
+  if (pea.kind === "star") ctx.rotate(performance.now() / 90);
+  else if (pea.kind === "cactus" || pea.kind === "cattail")
+    ctx.rotate(Math.atan2(pea.vy || 0, pea.vx || 1));
+  else if ((pea.vx || 0) < 0) ctx.scale(-1, 1);
+  const key = pea.kind === "snow" ? "pea_snow" : pea.kind === "fire" ? "pea_fire" :
+              pea.kind === "star" ? "star" :
+              (pea.kind === "cactus" || pea.kind === "cattail") ? "spike" : "pea";
+  const sp = SPRITES[key], im = IMGS[key];
+  if (im.complete && im.naturalWidth) {
+    const w = size * sp.fw / sp.fh;
+    ctx.drawImage(im, 0, 0, sp.fw, sp.fh, -w / 2, -size / 2, w, size);
+  }
+  ctx.fillStyle = "rgba(255,255,255,.75)";
+  ctx.beginPath(); ctx.arc(-size * 0.18, -size * 0.2, size * 0.13, 0, 7); ctx.fill();
+  ctx.restore();
+}
 function plantAnimKey(p) {
   if (p.type === "wallnut") {
     const f = p.hp / p.maxHp;
@@ -697,19 +1110,36 @@ function plantAnimKey(p) {
   if (p.type === "squash") return p.state === "attack" ? "attack" : "idle";
   if (p.type === "potatomine") return p.state === "armed" ? "idle" : "notready";
   if (p.type === "cherrybomb") return p.stateT > 0.55 ? "attack" : "idle";
+  if (p.type === "tallnut") {
+    const f = p.hp / p.maxHp;
+    return f > 0.66 ? "idleH" : f > 0.33 ? "idleM" : "idleL";
+  }
+  if (p.type === "garlic" || p.type === "pumpkin") {
+    const f = p.hp / p.maxHp;
+    return f > 0.66 ? "idle" : f > 0.33 ? "idleM" : "idleL";
+  }
+  if (p.type === "scaredyshroom") return p.state === "cry" ? "cry" : "idle";
+  if (["cactus", "cattail", "fumeshroom", "blover", "doomshroom"].includes(p.type))
+    return p.state === "attack" ? "attack" : "idle";
   return "idle";
 }
 const PLANT_FPS = { sunflower: 10, peashooter: 12, snowpea: 12, repeater: 12,
   threepeater: 12, gatlingpea: 12, torchwood: 10, wallnut: 9, potatomine: 9,
   spikeweed: 10, squash: 10, chomper: 11, puffshroom: 10, jalapeno: 10,
-  iceshroom: 10, cherrybomb: 11 };
+  iceshroom: 10, cherrybomb: 11, splitpea: 12, cactus: 10, blover: 12,
+  garlic: 10, hypnoshroom: 10, doomshroom: 10, magnetshroom: 10, pumpkin: 9,
+  twinsunflower: 10, starfruit: 11, fumeshroom: 11, tallnut: 9, cattail: 11,
+  scaredyshroom: 11 };
 // Chiều cao vẽ cả frame, đã chuẩn hoá theo chiều cao nội dung thật trong
 // frame (đo alpha bbox): cây bắn đậu hiện ~82-86px, ngang tầm hướng dương
 // ~77px; squash/puffshroom frame có nhiều khoảng trống phía trên nên H lớn.
 const PLANT_H = { sunflower: 80, peashooter: 86, snowpea: 86, repeater: 86,
   threepeater: 86, gatlingpea: 86, torchwood: 84, wallnut: 80, potatomine: 60,
   spikeweed: 36, squash: 150, chomper: 96, puffshroom: 84, jalapeno: 84,
-  iceshroom: 78, cherrybomb: 84 };
+  iceshroom: 78, cherrybomb: 84, splitpea: 84, cactus: 150, blover: 118,
+  garlic: 66, hypnoshroom: 80, doomshroom: 92, magnetshroom: 150, pumpkin: 68,
+  twinsunflower: 86, starfruit: 82, fumeshroom: 88, tallnut: 104, cattail: 150,
+  scaredyshroom: 84 };
 function drawPlantSprite(type, cx, groundY, animT, anim, bright) {
   const key = `${type}_${anim}`;
   if (!SPRITES[key]) return;
@@ -718,14 +1148,20 @@ function drawPlantSprite(type, cx, groundY, animT, anim, bright) {
   ctx.filter = "none";
 }
 const ZOMBIE_H = { normal: 142, cone: 142, bucket: 142, flag: 142, newspaper: 146,
-  polevault: 152, football: 152, screendoor: 146, gargantuar: 214, imp: 116 };
+  polevault: 152, football: 152, screendoor: 146, gargantuar: 214, imp: 116,
+  balloon: 196, digger: 150, jack: 158, dancer: 158, backup: 142,
+  zomboni: 196, mustache: 142, liondance: 150 };
 // Tỉ lệ khoảng trống trong suốt trên đỉnh / dưới chân frame walk (alpha bbox)
 const ZOMBIE_TOP_PAD = { normal: 15/144, cone: 0, bucket: 1/144, flag: 0,
   newspaper: 22/150, polevault: 50/160, football: 0, screendoor: 16/157,
-  gargantuar: 45/210, imp: 58/144 };
+  gargantuar: 45/210, imp: 58/144, balloon: 76/197, digger: 27/170,
+  jack: 30/181, dancer: 24/176, backup: 5/152, zomboni: 112/364,
+  mustache: 9/144, liondance: 0.08 };
 const ZOMBIE_BOT_PAD = { normal: 1/144, cone: 1/144, bucket: 1/144, flag: 2/144,
   newspaper: 0, polevault: 0, football: 11/172, screendoor: 8/157,
-  gargantuar: 7/210, imp: 3/144 };
+  gargantuar: 7/210, imp: 3/144, balloon: 8/197, digger: 14/170,
+  jack: 8/181, dancer: 11/176, backup: 1/152, zomboni: 85/364,
+  mustache: 6/144, liondance: 0.03 };
 function zombieAnimKey(z) {
   if (z.state === "die") return "zombie_die";
   if (z.state === "dieboom") return "zombie_dieboom";
@@ -741,6 +1177,14 @@ function zombieAnimKey(z) {
     case "screendoor": return "screendoor_" + act;
     case "gargantuar": return "gargantuar_" + act + (z.threwImp ? "_noimp" : "");
     case "imp": return "imp_" + act;
+    case "balloon": return z.popped ? "zombie_" + act : "balloon_" + act;
+    case "digger": return z.state === "tunnel" ? "digger_tunnel" : "digger_" + act;
+    case "jack": return "jack_" + act;
+    case "dancer": return "dancer_" + act;
+    case "backup": return "backup_" + act;
+    case "zomboni": return "zomboni_walk";
+    case "mustache": return "mustache_" + act;
+    case "liondance": return "liondance_" + act;
     default: return "zombie_" + act;
   }
 }
@@ -755,10 +1199,26 @@ function drawZombie(z) {
   const fps = z.enraged ? 20 : 12;
   const frame = (z.state === "die" || z.state === "dieboom")
     ? Math.min(SPRITES[key].frames - 1, z.deadT * 13) : z.animT * fps;
+  if (z.type === "balloon" && !z.popped) groundY -= 58;
   if (z.flash > 0) ctx.filter = "brightness(1.7)";
   else if (z.freezeT > 0) ctx.filter = "hue-rotate(160deg) saturate(2.2) brightness(1.25)";
+  else if (z.hypno) ctx.filter = "hue-rotate(280deg) saturate(1.8)";
   else if (z.slowT > 0) ctx.filter = "hue-rotate(150deg) saturate(1.6) brightness(1.12)";
-  drawSheet(ctx, key, frame, z.x, groundY, h);
+  const flip = z.hypno || (z.type === "digger" && z.dir > 0 && z.state !== "tunnel");
+  if (z.state === "tunnel") {
+    // chỉ thấy đất đội lên + cuốc nhô lên mặt đất
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, W, laneY(z.row) + 6); ctx.clip();
+    ctx.globalAlpha = 0.95;
+    drawSheet(ctx, key, frame, z.x, groundY + 62, h);
+    ctx.restore();
+    ctx.fillStyle = "#7a5a34";
+    ctx.beginPath(); ctx.ellipse(z.x, laneY(z.row) + 2, 30, 9, 0, 0, 7); ctx.fill();
+  } else if (flip) {
+    ctx.save(); ctx.translate(z.x * 2, 0); ctx.scale(-1, 1);
+    drawSheet(ctx, key, frame, z.x, groundY, h);
+    ctx.restore();
+  } else drawSheet(ctx, key, frame, z.x, groundY, h);
   ctx.filter = "none";
   if (z.state === "die" || z.state === "dieboom") return;
   const maxHp = STATS.zombies[z.type].hp + STATS.zombies[z.type].armor;
@@ -789,10 +1249,13 @@ const cardsEl = document.getElementById("cards");
 const cardEls = {};
 function buildCards() {
   cardsEl.innerHTML = "";
-  for (const type of PLANT_ORDER) {
+  for (const k in cardEls) delete cardEls[k];
+  const seeds = (chosenSeeds && chosenSeeds.length) ? chosenSeeds : PLANT_ORDER.slice(0, MAX_SEEDS);
+  cardsEl.style.gridTemplateColumns = `repeat(${seeds.length}, 1fr)`;
+  for (const type of seeds) {
     const st = STATS.plants[type];
     const b = document.createElement("button");
-    b.className = "card"; b.title = `${st.name} — ${st.cost} mặt trời`;
+    b.className = "card"; b.title = `${st.name} — ${st.cost} mặt trời · ${PLANT_DESC[type] || ""}`;
     const cv = document.createElement("canvas"); cv.width = 120; cv.height = 66;
     b.appendChild(cv);
     const cost = document.createElement("div"); cost.className = "cost";
@@ -808,7 +1271,7 @@ function buildCards() {
 function drawCardArt() {
   const im = IMGS.cards;
   if (!im.complete || !im.naturalWidth) { setTimeout(drawCardArt, 200); return; }
-  for (const type of PLANT_ORDER) {
+  for (const type of Object.keys(cardEls)) {
     const { cv } = cardEls[type], c2 = cv.getContext("2d");
     c2.clearRect(0, 0, 120, 66);
     // ô thẻ 100x60 đã dựng sẵn icon trọn vẹn trong khung; vẽ contain-fit
@@ -835,13 +1298,13 @@ function toast(msg) {
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.style.display = "none", 1800);
 }
 function refreshSelection() {
-  for (const type of PLANT_ORDER) cardEls[type].btn.classList.toggle("selected", selected === type);
+  for (const type of Object.keys(cardEls)) cardEls[type].btn.classList.toggle("selected", selected === type);
   document.getElementById("shovel").classList.toggle("selected", selected === "shovel");
 }
 function updateCards() {
   document.getElementById("suncount").textContent = G ? G.sun : 0;
   if (!G) return;
-  for (const type of PLANT_ORDER) {
+  for (const type of Object.keys(cardEls)) {
     const st = STATS.plants[type], { btn, cd } = cardEls[type];
     const cdFrac = Math.max(0, G.cooldowns[type] / st.cooldown);
     cd.style.height = (cdFrac * 100) + "%";
@@ -877,17 +1340,31 @@ canvas.addEventListener("click", e => {
   if (!selected) { if (cell) toast("Hãy chọn thẻ cây ở trên trước, rồi bấm vào ô cỏ."); return; }
   if (!cell) { toast("Ô đó nằm ngoài sân cỏ."); return; }
   if (selected === "shovel") {
-    if (G.grid[cell.r][cell.c]) { G.grid[cell.r][cell.c] = null; Snd.plant(); selected = null; refreshSelection(); }
+    const occ = G.grid[cell.r][cell.c];
+    if (occ && occ.pumpkin) { occ.pumpkin = null; Snd.plant(); selected = null; refreshSelection(); }
+    else if (occ) { G.grid[cell.r][cell.c] = null; Snd.plant(); selected = null; refreshSelection(); }
     else toast("Ô này không có cây để nhổ.");
     return;
   }
   const st = STATS.plants[selected];
-  if (G.grid[cell.r][cell.c]) { toast("Ô này đã có cây rồi."); return; }
+  if (G.craters.some(c => c.row === cell.r && c.col === cell.c)) {
+    toast("Hố nấm tận thế chưa nguội, chưa trồng được."); return;
+  }
+  if (G.iceCells.some(c => c.row === cell.r && c.col === cell.c)) {
+    toast("Ô này đang đóng băng bởi Zomboni."); return;
+  }
+  const occ = G.grid[cell.r][cell.c];
+  const asShell = selected === "pumpkin" && occ && !occ.pumpkin && occ.type !== "spikeweed";
+  if (occ && !asShell) {
+    toast(selected === "pumpkin" ? "Cây này đã có vỏ bí rồi." : "Ô này đã có cây rồi (bí ngô trồng chồng được).");
+    return;
+  }
   if (G.sun < st.cost) { toast(`Chưa đủ mặt trời: cần ${st.cost}.`); return; }
   if (G.cooldowns[selected] > 0) { toast("Thẻ đang hồi, chờ chút nhé."); return; }
   G.sun -= st.cost;
   G.cooldowns[selected] = st.cooldown;
-  plantAt(selected, cell.r, cell.c);
+  if (asShell) occ.pumpkin = { hp: st.hp, maxHp: st.hp };
+  else plantAt(selected, cell.r, cell.c);
   Snd.plant();
   burst(cellX(cell.c) + CW / 2, laneY(cell.r), "#8a6238", 8);
   selected = null; refreshSelection(); updateCards();
@@ -927,6 +1404,134 @@ document.getElementById("btn-menu").onclick = showMenu;
 const overlay = document.getElementById("overlay");
 function showOverlay(html) { overlay.innerHTML = `<div class="panel">${html}</div>`; overlay.classList.add("show"); }
 function hideOverlay() { overlay.classList.remove("show"); overlay.innerHTML = ""; }
+/* ---------------- chọn thẻ mang vào màn ---------------- */
+function levelZombieTypes(idx, isEndless) {
+  const lv = isEndless ? null : LEVELS[idx];
+  const types = new Set(["flag"]);
+  const mixes = isEndless
+    ? [{ normal: 1, cone: 1, bucket: 1, newspaper: 1, polevault: 1, balloon: 1, digger: 1, jack: 1, dancer: 1, liondance: 1 }]
+    : lv.mix.map(m => m[1]);
+  for (const m of mixes) for (const k in m) types.add(k);
+  return [...types];
+}
+function toggleSeed(sel, type) {
+  if (sel.includes(type)) return sel.filter(s => s !== type);
+  if (sel.length >= MAX_SEEDS) return null;
+  return [...sel, type];
+}
+function quickPickSeeds(idx, isEndless) {
+  const types = levelZombieTypes(idx, isEndless);
+  const pick = ["sunflower", "peashooter", "snowpea", "repeater", "wallnut"];
+  const add = t => { if (!pick.includes(t) && pick.length < MAX_SEEDS) pick.push(t); };
+  if (types.includes("balloon")) { add("cactus"); add("blover"); }
+  if (types.includes("digger")) { add("splitpea"); add("magnetshroom"); }
+  if (types.includes("bucket") || types.includes("football") || types.includes("screendoor")) add("magnetshroom");
+  if (types.includes("gargantuar") || types.includes("zomboni")) { add("cherrybomb"); add("jalapeno"); }
+  add("potatomine"); add("cherrybomb"); add("gatlingpea"); add("threepeater");
+  return pick.slice(0, MAX_SEEDS);
+}
+function savedSeeds() {
+  try {
+    const s = JSON.parse(localStorage.getItem("pvz-seeds") || "null");
+    if (Array.isArray(s)) {
+      const valid = s.filter(t => PLANT_ORDER.includes(t)).slice(0, MAX_SEEDS);
+      if (valid.length) return valid;
+    }
+  } catch (e) {}
+  return null;
+}
+const ZOMBIE_ICON = { normal: "zombie_walk", cone: "cone_walk", bucket: "bucket_walk",
+  flag: "flag_walk", newspaper: "newspaper_walk", polevault: "polevault_walk",
+  football: "football_walk", screendoor: "screendoor_walk", gargantuar: "gargantuar_walk",
+  imp: "imp_walk", balloon: "balloon_walk", digger: "digger_walk", jack: "jack_walk",
+  dancer: "dancer_walk", backup: "backup_walk", zomboni: "zomboni_walk",
+  mustache: "mustache_walk", liondance: "liondance_walk" };
+function drawIconCanvas(cv, key, frameIdx) {
+  const sp = SPRITES[key], im = IMGS[key];
+  if (!sp || !im.complete || !im.naturalWidth) { setTimeout(() => drawIconCanvas(cv, key, frameIdx), 200); return; }
+  const c2 = cv.getContext("2d");
+  const f = frameIdx !== undefined ? frameIdx : Math.floor(sp.frames / 2);
+  const sc = Math.min(cv.width / sp.fw, cv.height / sp.fh);
+  const dw = sp.fw * sc, dh = sp.fh * sc;
+  c2.clearRect(0, 0, cv.width, cv.height);
+  c2.drawImage(im, ((sp.off || 0) + f) * sp.fw, 0, sp.fw, sp.fh,
+               (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+}
+function showPicker(idx, isEndless) {
+  screen = "picker"; levelIdx = idx; endless = isEndless; G = null;
+  document.getElementById("topbar").style.visibility = "hidden";
+  const lvName = isEndless ? "♾️ Sống sót vô tận" : LEVELS[idx].name;
+  document.getElementById("levelname").textContent = lvName;
+  if (!pickerSel.length) pickerSel = savedSeeds() || quickPickSeeds(idx, isEndless);
+  renderPicker(idx, isEndless, lvName);
+}
+function renderPicker(idx, isEndless, lvName) {
+  const ztypes = levelZombieTypes(idx, isEndless);
+  showOverlay(`<div class="picker">
+    <h1>🌱 Chọn thẻ cây</h1>
+    <p class="picker-sub">${lvName} · mang tối đa <b>${MAX_SEEDS}</b> loại cây vào trận
+      (<b id="pick-count">${pickerSel.length}/${MAX_SEEDS}</b>)${pickerSel.length < MAX_SEEDS ? " — chưa đủ 8 thẻ, vẫn bắt đầu được" : ""}</p>
+    <div class="pick-slots">${Array.from({ length: MAX_SEEDS }, (_, i) => {
+      const t = pickerSel[i];
+      return `<div class="pick-slot${t ? " filled" : ""}" data-slot="${i}" title="${t ? STATS.plants[t].name + " — bấm để bỏ" : "Ô trống"}">
+        ${t ? `<canvas width="72" height="44"></canvas><span>${STATS.plants[t].name}</span>` : "<span class='empty'>trống</span>"}</div>`;
+    }).join("")}</div>
+    <div class="pick-grid">${PLANT_ORDER.map(t => {
+      const st = STATS.plants[t], on = pickerSel.includes(t);
+      return `<button class="pick-card${on ? " on" : ""}" data-plant="${t}"
+        title="${st.name} — ${st.cost} mặt trời · ${PLANT_DESC[t] || ""}">
+        <canvas width="84" height="50"></canvas>
+        <span class="pick-name">${st.name}</span>
+        <span class="pick-cost">☀ ${st.cost}</span></button>`;
+    }).join("")}</div>
+    <p class="picker-sub">Zombie sẽ xuất hiện: ${ztypes.map(z => STATS.zombies[z].name).join(" · ")}</p>
+    <div class="pick-zombies">${ztypes.map(z =>
+      `<span class="pick-zombie" title="${STATS.zombies[z].name}"><canvas width="54" height="54"></canvas></span>`).join("")}</div>
+    <div class="row">
+      <button id="pick-start" ${pickerSel.length ? "" : "disabled"}>▶ Bắt đầu (${pickerSel.length}/${MAX_SEEDS})</button>
+      <button id="pick-quick" class="alt">⚡ Chọn nhanh</button>
+      <button id="pick-back" class="alt">← Quay lại</button>
+    </div></div>`);
+  overlay.querySelector(".panel").classList.add("wide");
+  overlay.querySelectorAll(".pick-card").forEach((b, i) => {
+    const type = b.dataset.plant;
+    const cv = b.querySelector("canvas");
+    const im = IMGS.cards;
+    const draw = () => {
+      if (!im.complete || !im.naturalWidth) { setTimeout(draw, 200); return; }
+      cv.getContext("2d").drawImage(im, CARD_INDEX[type] * 100, 0, 100, 60, 0, 0, 84, 50);
+    };
+    draw();
+    b.onclick = () => {
+      const next = toggleSeed(pickerSel, type);
+      if (next === null) { toast(`Đã đủ ${MAX_SEEDS} thẻ — bỏ bớt một thẻ trước nhé.`); shake(b); return; }
+      pickerSel = next; Snd.ensure(); Snd.plant();
+      renderPicker(idx, isEndless, lvName);
+    };
+  });
+  overlay.querySelectorAll(".pick-slot.filled").forEach((el, i) => {
+    const type = pickerSel[parseInt(el.dataset.slot, 10)];
+    const cv = el.querySelector("canvas"), im = IMGS.cards;
+    const draw = () => {
+      if (!im.complete || !im.naturalWidth) { setTimeout(draw, 200); return; }
+      cv.getContext("2d").drawImage(im, CARD_INDEX[type] * 100, 0, 100, 60, 0, 0, 72, 44);
+    };
+    draw();
+    el.onclick = () => { pickerSel = toggleSeed(pickerSel, type); renderPicker(idx, isEndless, lvName); };
+  });
+  overlay.querySelectorAll(".pick-zombie canvas").forEach((cv, i) =>
+    drawIconCanvas(cv, ZOMBIE_ICON[ztypes[i]]));
+  document.getElementById("pick-start").onclick = () => {
+    if (!pickerSel.length) return;
+    Snd.ensure();
+    try { localStorage.setItem("pvz-seeds", JSON.stringify(pickerSel)); } catch (e) {}
+    startLevel(idx, isEndless, [...pickerSel]);
+  };
+  document.getElementById("pick-quick").onclick = () => {
+    pickerSel = quickPickSeeds(idx, isEndless); renderPicker(idx, isEndless, lvName);
+  };
+  document.getElementById("pick-back").onclick = showMenu;
+}
 function showMenu() {
   screen = "menu"; G = null;
   document.getElementById("topbar").style.visibility = "hidden";
@@ -944,13 +1549,14 @@ function showMenu() {
   overlay.querySelectorAll("[data-level]").forEach(b => {
     b.onclick = () => {
       Snd.ensure();
-      if (b.dataset.level === "endless") startLevel(0, true);
-      else startLevel(parseInt(b.dataset.level, 10), false);
+      if (b.dataset.level === "endless") showPicker(0, true);
+      else showPicker(parseInt(b.dataset.level, 10), false);
     };
   });
 }
-function startLevel(idx, isEndless) {
+function startLevel(idx, isEndless, seeds) {
   levelIdx = idx; endless = isEndless;
+  if (seeds && seeds.length) chosenSeeds = seeds.slice(0, MAX_SEEDS);
   newGame(idx, isEndless);
   screen = "playing";
   document.getElementById("topbar").style.visibility = "visible";

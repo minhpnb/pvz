@@ -370,9 +370,315 @@ const SPRITES = {
   "fw": 70,
   "fh": 57
  },
+ "splitpea_idle": {
+  "src": "images/splitpea_idle.webp",
+  "frames": 18,
+  "fw": 95,
+  "fh": 75
+ },
+ "cactus_idle": {
+  "src": "images/cactus.webp",
+  "frames": 15,
+  "fw": 122,
+  "fh": 157,
+  "off": 0
+ },
+ "cactus_attack": {
+  "src": "images/cactus.webp",
+  "frames": 18,
+  "fw": 122,
+  "fh": 157,
+  "off": 15
+ },
+ "blover_idle": {
+  "src": "images/blover.webp",
+  "frames": 18,
+  "fw": 146,
+  "fh": 132,
+  "off": 0
+ },
+ "blover_attack": {
+  "src": "images/blover.webp",
+  "frames": 18,
+  "fw": 146,
+  "fh": 132,
+  "off": 18
+ },
+ "garlic_idle": {
+  "src": "images/garlic.webp",
+  "frames": 15,
+  "fw": 60,
+  "fh": 59,
+  "off": 0
+ },
+ "garlic_idleM": {
+  "src": "images/garlic.webp",
+  "frames": 15,
+  "fw": 60,
+  "fh": 59,
+  "off": 15
+ },
+ "garlic_idleL": {
+  "src": "images/garlic.webp",
+  "frames": 15,
+  "fw": 60,
+  "fh": 59,
+  "off": 30
+ },
+ "hypnoshroom_idle": {
+  "src": "images/hypnoshroom_idle.webp",
+  "frames": 18,
+  "fw": 68,
+  "fh": 76
+ },
+ "doomshroom_idle": {
+  "src": "images/doomshroom.webp",
+  "frames": 18,
+  "fw": 102,
+  "fh": 91,
+  "off": 0
+ },
+ "doomshroom_attack": {
+  "src": "images/doomshroom.webp",
+  "frames": 18,
+  "fw": 102,
+  "fh": 91,
+  "off": 18
+ },
+ "crater": {
+  "src": "images/crater.webp",
+  "frames": 1,
+  "fw": 180,
+  "fh": 61
+ },
+ "magnetshroom_idle": {
+  "src": "images/magnetshroom_idle.webp",
+  "frames": 18,
+  "fw": 176,
+  "fh": 148
+ },
+ "pumpkin_idle": {
+  "src": "images/pumpkin.webp",
+  "frames": 18,
+  "fw": 97,
+  "fh": 67,
+  "off": 0
+ },
+ "pumpkin_idleM": {
+  "src": "images/pumpkin.webp",
+  "frames": 18,
+  "fw": 97,
+  "fh": 67,
+  "off": 18
+ },
+ "pumpkin_idleL": {
+  "src": "images/pumpkin.webp",
+  "frames": 18,
+  "fw": 97,
+  "fh": 67,
+  "off": 36
+ },
+ "twinsunflower_idle": {
+  "src": "images/twinsunflower_idle.webp",
+  "frames": 18,
+  "fw": 83,
+  "fh": 84
+ },
+ "starfruit_idle": {
+  "src": "images/starfruit_idle.webp",
+  "frames": 17,
+  "fw": 77,
+  "fh": 70
+ },
+ "star": {
+  "src": "images/star.webp",
+  "frames": 1,
+  "fw": 30,
+  "fh": 30
+ },
+ "fumeshroom_idle": {
+  "src": "images/fumeshroom.webp",
+  "frames": 17,
+  "fw": 100,
+  "fh": 88,
+  "off": 0
+ },
+ "fumeshroom_attack": {
+  "src": "images/fumeshroom.webp",
+  "frames": 1,
+  "fw": 100,
+  "fh": 88,
+  "off": 17
+ },
+ "tallnut_idleH": {
+  "src": "images/tallnut.webp",
+  "frames": 17,
+  "fw": 83,
+  "fh": 119,
+  "off": 0
+ },
+ "tallnut_idleM": {
+  "src": "images/tallnut.webp",
+  "frames": 17,
+  "fw": 83,
+  "fh": 119,
+  "off": 17
+ },
+ "tallnut_idleL": {
+  "src": "images/tallnut.webp",
+  "frames": 17,
+  "fw": 83,
+  "fh": 119,
+  "off": 34
+ },
+ "cattail_idle": {
+  "src": "images/cattail.webp",
+  "frames": 18,
+  "fw": 177,
+  "fh": 134,
+  "off": 0
+ },
+ "cattail_attack": {
+  "src": "images/cattail.webp",
+  "frames": 16,
+  "fw": 177,
+  "fh": 134,
+  "off": 18
+ },
+ "scaredyshroom_idle": {
+  "src": "images/scaredyshroom.webp",
+  "frames": 16,
+  "fw": 57,
+  "fh": 81,
+  "off": 0
+ },
+ "scaredyshroom_cry": {
+  "src": "images/scaredyshroom.webp",
+  "frames": 12,
+  "fw": 57,
+  "fh": 81,
+  "off": 16
+ },
+ "spike": {
+  "src": "images/spike.webp",
+  "frames": 1,
+  "fw": 30,
+  "fh": 16
+ },
+ "balloon_walk": {
+  "src": "images/balloon.webp",
+  "frames": 12,
+  "fw": 200,
+  "fh": 190,
+  "off": 0
+ },
+ "balloon_attack": {
+  "src": "images/balloon.webp",
+  "frames": 12,
+  "fw": 200,
+  "fh": 190,
+  "off": 12
+ },
+ "digger_tunnel": {
+  "src": "images/digger.webp",
+  "frames": 12,
+  "fw": 157,
+  "fh": 160,
+  "off": 0
+ },
+ "digger_walk": {
+  "src": "images/digger.webp",
+  "frames": 12,
+  "fw": 157,
+  "fh": 160,
+  "off": 12
+ },
+ "digger_attack": {
+  "src": "images/digger.webp",
+  "frames": 12,
+  "fw": 157,
+  "fh": 160,
+  "off": 24
+ },
+ "jack_walk": {
+  "src": "images/jack.webp",
+  "frames": 12,
+  "fw": 184,
+  "fh": 170,
+  "off": 0
+ },
+ "jack_attack": {
+  "src": "images/jack.webp",
+  "frames": 12,
+  "fw": 184,
+  "fh": 170,
+  "off": 12
+ },
+ "dancer_walk": {
+  "src": "images/dancer.webp",
+  "frames": 12,
+  "fw": 178,
+  "fh": 170,
+  "off": 0
+ },
+ "dancer_attack": {
+  "src": "images/dancer.webp",
+  "frames": 11,
+  "fw": 178,
+  "fh": 170,
+  "off": 12
+ },
+ "backup_walk": {
+  "src": "images/backup.webp",
+  "frames": 12,
+  "fw": 124,
+  "fh": 150,
+  "off": 0
+ },
+ "backup_attack": {
+  "src": "images/backup.webp",
+  "frames": 9,
+  "fw": 124,
+  "fh": 150,
+  "off": 12
+ },
+ "zomboni_walk": {
+  "src": "images/zomboni_walk.webp",
+  "frames": 13,
+  "fw": 268,
+  "fh": 210
+ },
+ "mustache_walk": {
+  "src": "images/mustache.webp",
+  "frames": 12,
+  "fw": 173,
+  "fh": 150,
+  "off": 0
+ },
+ "mustache_attack": {
+  "src": "images/mustache.webp",
+  "frames": 12,
+  "fw": 173,
+  "fh": 150,
+  "off": 12
+ },
+ "liondance_walk": {
+  "src": "images/liondance.webp",
+  "frames": 12,
+  "fw": 211,
+  "fh": 160,
+  "off": 0
+ },
+ "liondance_attack": {
+  "src": "images/liondance.webp",
+  "frames": 12,
+  "fw": 211,
+  "fh": 160,
+  "off": 12
+ },
  "cards": {
   "src": "images/cards.webp",
-  "frames": 16,
+  "frames": 30,
   "fw": 100,
   "fh": 60,
   "order": [
@@ -391,7 +697,21 @@ const SPRITES = {
    "PuffShroom",
    "Jalapeno",
    "IceShroom",
-   "CherryBomb"
+   "CherryBomb",
+   "SplitPea",
+   "Cactus",
+   "Blover",
+   "Garlic",
+   "HypnoShroom",
+   "DoomShroom",
+   "MagnetShroom",
+   "Pumpkin",
+   "TwinSunflower",
+   "Starfruit",
+   "FumeShroom",
+   "TallNut",
+   "Cattail",
+   "ScaredyShroom"
   ]
  },
  "background": {
