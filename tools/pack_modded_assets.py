@@ -82,17 +82,69 @@ SHEETS = {
     "pea_snow": ("images/Plants/PB-10.gif", None),
     "pea_fire": ("images/Plants/PB01.gif", None),
     "car": ("images/interface/LawnCleaner.png", None),
+    # --- expansion plants (2026-12-28) ---
+    "splitpea_idle": ("images/Plants/SplitPea/SplitPea.gif", None),
+    "cactus_idle": ("images/Plants/Cactus/Cactus.gif", None),
+    "cactus_attack": ("images/Plants/Cactus/Attack.gif", None),
+    "blover_idle": ("images/Plants/Blover/Blover.gif", None),
+    "blover_attack": ("images/Plants/Blover/BloverBlow.gif", None),
+    "garlic_idle": ("images/Plants/Garlic/Garlic.gif", None),
+    "garlic_idleM": ("images/Plants/Garlic/Garlic_body2.gif", None),
+    "garlic_idleL": ("images/Plants/Garlic/Garlic_body3.gif", None),
+    "hypnoshroom_idle": ("images/Plants/HypnoShroom/HypnoShroom.gif", None),
+    "doomshroom_idle": ("images/Plants/DoomShroom/DoomShroom.gif", None),
+    "doomshroom_attack": ("images/Plants/DoomShroom/BeginBoom.gif", None),
+    "crater": ("images/Plants/DoomShroom/crater10.png", None),
+    "magnetshroom_idle": ("images/Plants/MagnetShroomOld/Shrubbery.gif", None),
+    "pumpkin_idle": ("images/Plants/PumpkinHead/PumpkinHead.gif", None),
+    "pumpkin_idleM": ("images/Plants/PumpkinHead/Pumpkin_damage1.gif", None),
+    "pumpkin_idleL": ("images/Plants/PumpkinHead/Pumpkin_damage2.gif", None),
+    "twinsunflower_idle": ("images/Plants/TwinSunflower/TwinSunflower.gif", None),
+    "starfruit_idle": ("images/Plants/Starfruit/Starfruit.gif", None),
+    "star": ("images/Plants/Starfruit/Star.gif", None),
+    "fumeshroom_idle": ("images/Plants/FumeShroom/FumeShroom.gif", None),
+    "fumeshroom_attack": ("images/Plants/FumeShroom/FumeShroomAttack.gif", None),
+    "tallnut_idleH": ("images/Plants/TallNut/TallNut.gif", None),
+    "tallnut_idleM": ("images/Plants/TallNut/TallnutCracked1.gif", None),
+    "tallnut_idleL": ("images/Plants/TallNut/TallnutCracked2.gif", None),
+    "cattail_idle": ("images/Plants/Cattail/Cattail.gif", None),
+    "cattail_attack": ("images/Plants/Cattail/Attack.gif", None),
+    "scaredyshroom_idle": ("images/Plants/ScaredyShroom/ScaredyShroom.gif", None),
+    "scaredyshroom_cry": ("images/Plants/ScaredyShroom/ScaredyShroomCry.gif", None),
+    "spike": ("images/Plants/Cactus/Projectile32.png", None),
+    # --- expansion zombies ---
+    "balloon_walk": ("images/Zombies/BalloonZombie/Walk.gif", 190),
+    "balloon_attack": ("images/Zombies/BalloonZombie/Attack.gif", 190),
+    "digger_tunnel": ("images/Zombies/Diggerzombie/DiggerZombie.gif", 160),
+    "digger_walk": ("images/Zombies/Diggerzombie/Walk1.gif", 160),
+    "digger_attack": ("images/Zombies/Diggerzombie/Attack1.gif", 160),
+    "jack_walk": ("images/Zombies/JackinTheBoxZombie/Walk.gif", 170),
+    "jack_attack": ("images/Zombies/JackinTheBoxZombie/Attack.gif", 170),
+    "dancer_walk": ("images/Zombies/DancingZombie/DancingZombie.gif", 170),
+    "dancer_attack": ("images/Zombies/DancingZombie/Attack.gif", 170),
+    "backup_walk": ("images/Zombies/BackupDancer/BackupDancer.gif", 150),
+    "backup_attack": ("images/Zombies/BackupDancer/Attack.gif", 150),
+    "zomboni_walk": ("images/Zombies/Zomboni/1.gif", 210),
+    "mustache_walk": ("images/Zombies/MustacheZombie/Zombie.gif", 150),
+    "mustache_attack": ("images/Zombies/MustacheZombie/ZombieAttack.gif", 150),
+    "liondance_walk": ("images/Zombies/LionDanceZombie/Zombie.gif", 160),
+    "liondance_attack": ("images/Zombies/LionDanceZombie/ZombieAttack.gif", 160),
 }
 
 CARD_ORDER = ["SunFlower", "Peashooter", "SnowPea", "Repeater", "Threepeater",
               "GatlingPea", "Torchwood", "WallNut", "PotatoMine", "Spikeweed",
-              "Squash", "Chomper", "PuffShroom", "Jalapeno", "IceShroom", "CherryBomb"]
+              "Squash", "Chomper", "PuffShroom", "Jalapeno", "IceShroom", "CherryBomb",
+              "SplitPea", "Cactus", "Blover", "Garlic", "HypnoShroom", "DoomShroom",
+              "MagnetShroom", "Pumpkin", "TwinSunflower", "Starfruit", "FumeShroom",
+              "TallNut", "Cattail", "ScaredyShroom"]
 
 AUDIO = ["plant.mp3", "splat.mp3", "points.mp3", "chomp.mp3", "gulp.mp3",
          "explosion.mp3", "groan.mp3", "awooga.mp3", "lawnmower.mp3",
          "winmusic.mp3", "losemusic.mp3", "potato_mine.mp3", "jalapeno.mp3",
          "frozen.mp3", "squash_hmm.mp3", "polevault.mp3", "newspaper_rip.mp3",
-         "RVthrow.mp3", "firepea.mp3", "puff.mp3"]
+         "RVthrow.mp3", "firepea.mp3", "puff.mp3", "balloon_pop.mp3", "blover.mp3",
+         "digger_zombie.mp3", "jackinthebox.mp3", "dancer.mp3", "doomshroom.mp3",
+         "magnetshroom.mp3", "seastar_roll.mp3"]
 
 
 def load_frames(path):
@@ -125,13 +177,29 @@ GROUPS = {  # animations sharing one sheet file (same frame size)
                    "gargantuar_walk_noimp", "gargantuar_attack_noimp"],
     "imp": ["imp_walk", "imp_attack"],
     "peas": ["pea", "pea_snow", "pea_fire"],
+    "cactus": ["cactus_idle", "cactus_attack"],
+    "blover": ["blover_idle", "blover_attack"],
+    "garlic": ["garlic_idle", "garlic_idleM", "garlic_idleL"],
+    "doomshroom": ["doomshroom_idle", "doomshroom_attack"],
+    "pumpkin": ["pumpkin_idle", "pumpkin_idleM", "pumpkin_idleL"],
+    "fumeshroom": ["fumeshroom_idle", "fumeshroom_attack"],
+    "tallnut": ["tallnut_idleH", "tallnut_idleM", "tallnut_idleL"],
+    "cattail": ["cattail_idle", "cattail_attack"],
+    "scaredyshroom": ["scaredyshroom_idle", "scaredyshroom_cry"],
+    "balloon": ["balloon_walk", "balloon_attack"],
+    "digger": ["digger_tunnel", "digger_walk", "digger_attack"],
+    "jack": ["jack_walk", "jack_attack"],
+    "dancer": ["dancer_walk", "dancer_attack"],
+    "backup": ["backup_walk", "backup_attack"],
+    "mustache": ["mustache_walk", "mustache_attack"],
+    "liondance": ["liondance_walk", "liondance_attack"],
 }
 GROUP_OF = {k: g for g, ks in GROUPS.items() for k in ks}
 
 
 # source GIFs whose frame contains two stacked copies of the sprite:
 # key -> keep only the top N pixels of each frame
-CROP_TOP = {"sunflower_idle": 74}
+CROP_TOP = {"sunflower_idle": 74, "twinsunflower_idle": 84}
 
 
 def sampled_frames(rel, target_h, max_frames=MAX_FRAMES, crop_top=None):
@@ -163,7 +231,7 @@ def main():
             all_frames, fw, fh = [], None, None
             for k in GROUPS[group]:
                 r, t = SHEETS[k]
-                fr = sampled_frames(r, t, 12 if group in ('gargantuar','polevault','newspaper','zombie') else MAX_FRAMES)
+                fr = sampled_frames(r, t, 12 if group in ('gargantuar','polevault','newspaper','zombie','balloon','digger','jack','dancer','backup','mustache','liondance') else MAX_FRAMES)
                 assert (fw, fh) in (None, fr[0].size) or fw is None, (group, k)
                 fw, fh = fr[0].size
                 manifest[k] = {"src": f"images/{group}.webp", "frames": len(fr),
@@ -196,7 +264,14 @@ def main():
                    "PotatoMine": "potatomine_idle", "Spikeweed": "spikeweed_idle",
                    "Squash": "squash_idle", "Chomper": "chomper_idle",
                    "PuffShroom": "puffshroom_idle", "Jalapeno": "jalapeno_idle",
-                   "IceShroom": "iceshroom_idle", "CherryBomb": "cherrybomb_idle"}
+                   "IceShroom": "iceshroom_idle", "CherryBomb": "cherrybomb_idle",
+                   "SplitPea": "splitpea_idle", "Cactus": "cactus_idle",
+                   "Blover": "blover_idle", "Garlic": "garlic_idle",
+                   "HypnoShroom": "hypnoshroom_idle", "DoomShroom": "doomshroom_idle",
+                   "MagnetShroom": "magnetshroom_idle", "Pumpkin": "pumpkin_idle",
+                   "TwinSunflower": "twinsunflower_idle", "Starfruit": "starfruit_idle",
+                   "FumeShroom": "fumeshroom_idle", "TallNut": "tallnut_idleH",
+                   "Cattail": "cattail_idle", "ScaredyShroom": "scaredyshroom_idle"}
     cw, ch = 100, 60
     sheet = Image.new("RGBA", (cw * len(CARD_ORDER), ch), (0, 0, 0, 0))
     for i, name in enumerate(CARD_ORDER):
