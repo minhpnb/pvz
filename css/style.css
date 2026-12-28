@@ -1,0 +1,49 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #1d2b16; font-family: "Segoe UI", system-ui, sans-serif; color: #fff;
+       display: flex; justify-content: center; padding: 10px; }
+#wrap { width: 1000px; max-width: 100%; }
+#topbar { display: flex; align-items: stretch; gap: 6px; background: #6b4a2b;
+          border: 3px solid #4a3018; border-bottom: none; border-radius: 10px 10px 0 0; padding: 6px; }
+#sunbox { background: #f7e7b4; color: #7a5200; font-weight: 800; font-size: 20px;
+          border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; min-width: 92px; justify-content: center; }
+#cards { display: flex; gap: 5px; flex: 1; }
+.card { position: relative; width: 86px; height: 64px; border: 2px solid #4a3018; border-radius: 6px;
+        background: #8a6238; cursor: pointer; overflow: hidden; padding: 0; }
+.card canvas { width: 100%; height: 44px; display: block; }
+.card .cost { position: absolute; bottom: 0; left: 0; right: 0; height: 18px; font-size: 13px;
+              font-weight: 700; color: #ffe9a8; text-shadow: 0 1px 2px #000; text-align: center; }
+.card .cd { position: absolute; left: 0; right: 0; top: 0; background: rgba(0,0,0,.55); }
+.card.selected { outline: 3px solid #ffd83d; }
+.card.disabled { filter: grayscale(.85) brightness(.75); cursor: not-allowed; }
+.card.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-3px);} 75% { transform: translateX(3px);} }
+#shovel, #controls button { background: #8a6238; color: #fff; border: 2px solid #4a3018;
+  border-radius: 6px; font-size: 20px; cursor: pointer; padding: 0 10px; }
+#shovel.selected { outline: 3px solid #ffd83d; }
+#controls { display: flex; gap: 5px; }
+#controls button { font-size: 16px; min-width: 42px; }
+#stage { position: relative; }
+canvas#game { width: 100%; display: block; background: #79a843; cursor: pointer; }
+#overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+           background: rgba(10,20,5,.55); z-index: 5; }
+#overlay.show { display: flex; }
+.panel { background: #f3e5c3; color: #3d2a10; border: 4px solid #6b4a2b; border-radius: 14px;
+         padding: 26px 34px; text-align: center; max-width: 560px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.panel h1 { font-size: 34px; margin-bottom: 8px; }
+.panel p { margin: 6px 0; line-height: 1.45; }
+.panel .row { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+.panel button { background: #4e8f2f; color: #fff; border: 2px solid #2f5c1a; border-radius: 9px;
+                font-size: 17px; font-weight: 700; padding: 10px 20px; cursor: pointer; }
+.panel button:hover { background: #5da53a; }
+.panel button.alt { background: #8a6238; border-color: #4a3018; }
+.panel .small { font-size: 13px; opacity: .8; }
+#bottombar { display: flex; align-items: center; gap: 12px; background: #6b4a2b;
+             border: 3px solid #4a3018; border-top: none; border-radius: 0 0 10px 10px; padding: 7px 12px; font-size: 14px; }
+#levelname { font-weight: 800; white-space: nowrap; }
+#progress { position: relative; flex: 0 0 300px; height: 16px; background: #3d2a10; border-radius: 8px; overflow: visible; }
+#progress-fill { height: 100%; width: 0; background: #7ed957; border-radius: 8px; transition: width .3s; }
+#progress-flags { position: absolute; inset: 0; }
+#progress-flags i { position: absolute; top: -4px; font-style: normal; font-size: 13px; transform: translateX(-50%); }
+#hint { opacity: .9; }
+#toast { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); background: rgba(0,0,0,.75);
+         color: #ffe9a8; padding: 8px 16px; border-radius: 8px; font-weight: 700; display: none; z-index: 9; }
