@@ -22,7 +22,7 @@ body { background: #1d2b16; font-family: "Segoe UI", system-ui, sans-serif; colo
 #shovel, #controls button { background: #8a6238; color: #fff; border: 2px solid #4a3018;
   border-radius: 6px; font-size: 20px; cursor: pointer; padding: 0 10px; }
 #shovel { width: 62px; display: flex; align-items: center; justify-content: center; padding: 0; }
-#shovel svg { width: 44px; height: 44px; display: block; }
+#shovel svg { width: 52px; height: 104px; display: block; }
 #shovel.selected { outline: 3px solid #ffd83d; }
 #controls { display: flex; gap: 5px; }
 #controls { flex-direction: column; } #controls button { font-size: 14px; min-width: 38px; flex: 1; }
