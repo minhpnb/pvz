@@ -76,7 +76,8 @@ canvas#game { width: 100%; display: block; background: #79a843; cursor: pointer;
 /* icon ô đã chọn: vùng gần vuông, contain-fit giữ tỉ lệ (canvas 96x54 vẽ thẻ 100x60) */
 .pick-slot canvas { height: 46px; width: auto; aspect-ratio: 96 / 54; max-width: 100%; flex: none; }
 .pick-slot span { max-width: 100%; text-align: center; line-height: 1.15; min-height: 24px;
-  display: flex; align-items: center; overflow-wrap: break-word; }
+  display: flex; align-items: center; overflow-wrap: break-word; overflow: hidden;
+  text-wrap: balance; }
 .pick-grid { display: grid; grid-template-columns: repeat(10, 1fr);
   grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 5px; flex: 1 1 auto; min-height: 0; }
 .pick-card { position: relative; display: flex; flex-direction: column; align-items: center;
@@ -91,7 +92,7 @@ canvas#game { width: 100%; display: block; background: #79a843; cursor: pointer;
 /* tên cây: tối đa 2 dòng, vùng tên cố định để mọi thẻ thẳng hàng, không ellipsis */
 .pick-name { font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; color: #2b1d08;
   max-width: 100%; height: 27px; display: flex; align-items: center; justify-content: center;
-  overflow-wrap: break-word; }
+  overflow-wrap: break-word; overflow: hidden; text-wrap: balance; }
 .pick-card.on .pick-name { color: #173d08; }
 .pick-cost { margin-top: auto; align-self: stretch; font-size: 12.5px; font-weight: 800;
   color: #ffe9a8; background: #4a3018; border-radius: 4px; padding: 1px 0 2px; text-align: center; }
