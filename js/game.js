@@ -111,6 +111,20 @@ const PLANT_DESC = {
   tallnut: "Tường cao 8000 HP", cattail: "Gai tự tìm mục tiêu, hạ bóng bay",
   scaredyshroom: "Rẻ, bắn xa nhưng trốn khi zombie tới gần",
 };
+/* tên ngắn hiện ở lưới chọn thẻ + ô đã chọn: tối đa 2 từ để không bao giờ
+   xuống dòng thứ 3 bị cắt sau pill giá (tên đầy đủ vẫn ở tooltip + README) */
+const PLANT_SHORT = {
+  sunflower: "Hướng dương", peashooter: "Bắn đậu", snowpea: "Đậu băng",
+  repeater: "Đậu đôi", threepeater: "Ba đầu", gatlingpea: "Liên thanh",
+  torchwood: "Gốc lửa", wallnut: "Óc chó", potatomine: "Mìn khoai",
+  spikeweed: "Cỏ gai", squash: "Bí đè", chomper: "Ăn thịt",
+  puffshroom: "Nấm phun", jalapeno: "Ớt lửa", iceshroom: "Nấm băng",
+  cherrybomb: "Bom cherry", splitpea: "Hai đầu", cactus: "Xương rồng",
+  blover: "Cỏ thổi", garlic: "Tỏi", hypnoshroom: "Thôi miên",
+  doomshroom: "Tận thế", magnetshroom: "Nam châm", pumpkin: "Bí ngô",
+  twinsunflower: "Song sinh", starfruit: "Khế sao", fumeshroom: "Nấm khói",
+  tallnut: "Óc cao", cattail: "Đuôi mèo", scaredyshroom: "Nấm nhát",
+};
 const MAX_SEEDS = 8;
 const CARD_INDEX = Object.fromEntries(PLANT_ORDER.map((t, i) => [t, i]));
 
@@ -1519,14 +1533,14 @@ function renderPicker(idx, isEndless, lvName) {
     <div class="pick-slots">${Array.from({ length: MAX_SEEDS }, (_, i) => {
       const t = pickerSel[i];
       return `<div class="pick-slot${t ? " filled" : ""}" data-slot="${i}" title="${t ? STATS.plants[t].name + " — bấm để bỏ" : "Ô trống"}">
-        ${t ? `<canvas width="96" height="54"></canvas><span>${STATS.plants[t].name}</span>` : "<span class='empty'>trống</span>"}</div>`;
+        ${t ? `<canvas width="96" height="54"></canvas><span>${PLANT_SHORT[t] || STATS.plants[t].name}</span>` : "<span class='empty'>trống</span>"}</div>`;
     }).join("")}</div>
     <div class="pick-grid">${PLANT_ORDER.map(t => {
       const st = STATS.plants[t], on = pickerSel.includes(t);
       return `<button class="pick-card${on ? " on" : ""}" data-plant="${t}"
         title="${st.name} — ${st.cost} mặt trời · ${PLANT_DESC[t] || ""}">
         <canvas width="96" height="56"></canvas>
-        <span class="pick-name">${st.name}</span>
+        <span class="pick-name">${PLANT_SHORT[t] || st.name}</span>
         <span class="pick-cost">☀ ${st.cost}</span></button>`;
     }).join("")}</div>
     <div class="pick-foot">
