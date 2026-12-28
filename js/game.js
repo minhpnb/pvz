@@ -197,7 +197,7 @@ const HORDE_MIXES = {
   gargantuarOnly: { name: "👹 Chỉ Gargantuar", mix: { gargantuar: 1 } },
 };
 const HORDE_DEFAULTS = { plant: "peashooter", lane: 2, col: 1, formula: "fibonacci",
-  total: 1000, interval: 1.5, offset: 0, dmgMul: 1, mix: "mixed",
+  total: 1000, interval: 1.0, offset: 0, dmgMul: 1, mix: "mixed",
   spawnRate: 10, maxAlive: 0, invincible: true, mower: false };  // maxAlive 0 = không giới hạn trên sân
 const HORDE_MAX_VISUAL = 120;   // trần đạn vẽ thật mỗi loạt; phần vượt quy thành sát thương
 const HORDE_STREAM_FRAC = 0.8;  // rải đạn vẽ ra trong 80% khoảng giữa 2 loạt (không dồn cục)
@@ -246,7 +246,7 @@ function hordeSeqPreview(cfg, count) {
 }
 function fmtCount(n) { return n >= 1e12 ? n.toExponential(1) : Math.round(n).toLocaleString("vi-VN"); }
 const HORDE_PRESETS = {
-  fibonacci: { label: "🌀 Fibonacci cổ điển", cfg: { formula: "fibonacci", interval: 1.5, offset: 0, spawnRate: 10, mix: "mixed" } },
+  fibonacci: { label: "🌀 Fibonacci cổ điển", cfg: { formula: "fibonacci", interval: 1.0, offset: 0, spawnRate: 10, mix: "mixed" } },
   factorial: { label: "💥 Giai thừa hủy diệt", cfg: { formula: "factorial", interval: 1.5, offset: 0, spawnRate: 10, mix: "mixed" } },
   exp2:      { label: "✖️ Cấp số nhân ×2", cfg: { formula: "exp2", interval: 1.5, offset: 0, spawnRate: 10, mix: "mixed" } },
   gargantuar: { label: "👹 1000 Gargantuar", cfg: { formula: "factorial", total: 1000, lane: 2,
@@ -1912,25 +1912,16 @@ function updateHorde(dt) {
     while (G.spawnAcc >= 1 && G.spawned < cfg.total) {
       if (cfg.maxAlive > 0 && aliveNow >= cfg.maxAlive) { G.spawnAcc = Math.min(G.spawnAcc, 1); break; }
       G.spawnAcc -= 1;
-      const aliveBefore = aliveNow++;
+      aliveNow++;
       spawnZombie(hordePickType(cfg), cfg.lane);
       const z = G.zombies[G.zombies.length - 1];
-      // rải đoàn zombie trên phần sân phải + đường nhìn thấy được thay vì chồng
-      // ngoài màn hình: zombie đầu đoàn ở mép trái vùng rải, càng đông càng
-      // xếp hàng lùi về phải (theo số đang sống), có jitter + mờ dần khi hiện.
-      // Vùng rải luôn cách cây >= 350px nên không spawn sát cây.
-      const plantFront = cellX(cfg.col) + CW;
-      const minX = Math.min(900, Math.max(560, plantFront + 350));
-      const maxX = 985;
-      const queueFrac = Math.min(1, aliveBefore / 120);  // mốc rải hàng đợi hình ảnh, không phải trần số lượng
-      z.x = minX + queueFrac * (maxX - minX) + (Math.random() * 28 - 14);
-      // zombie nhanh (múa lân 53px/s...) spawn lùi phải hơn để thời gian tới nhà
-      // không ngắn hơn hẳn zombie thường: loạt đạn đầu kịp lớn lên
-      z.x += Math.min(220, Math.max(0, (z.speed - STATS.zombies.normal.speed) * 6));
-      z.x = Math.max(minX - 10, Math.min(990, z.x));
-      z.yOff = (Math.random() * 30 - 15);
+      // Mọi zombie tính vào tổng đều xuất hiện tại MỘT điểm cố định: điểm
+      // bên phải của ô ngoài cùng (cột 9) trong lane đã chọn — z.x là tâm
+      // sprite nên thân zombie hiện ngay tại mép phải ô cuối rồi đi về nhà.
+      // Không rải hàng đợi, không jitter, không lùi phải theo tốc độ/loại.
+      z.x = cellX(COLS - 1) + CW;
+      z.yOff = 0;
       z.fadeT = 0.35;
-      if (z.type === "gargantuar") { z.yOff = 0; z.x = Math.min(990, z.x + 24); }
     }
   }
   // cây: chỉ hoạt ảnh + loạt bắn theo công thức
