@@ -160,6 +160,84 @@ const LEVELS = [
           [0.75, { football: 1, screendoor: 1, balloon: 1, gargantuar: 1, zomboni: 1, dancer: 1 }]] },
 ];
 
+
+/* ---------------- mode 1 cây vs 1000 zombie (1 lane duy nhất) ----------------
+   Cây trồng sẵn ở 1 lane, toàn bộ zombie chỉ xuất hiện ở lane đó.
+   Số đạn mỗi loạt bắn theo công thức tăng trưởng (Fibonacci / giai thừa /
+   cấp số nhân / cấp số cộng), cấu hình được ở màn hình trước trận. */
+const HORDE_PLANTS = ["peashooter", "snowpea", "repeater", "gatlingpea",
+  "threepeater", "splitpea", "starfruit", "cactus", "cattail", "fumeshroom",
+  "puffshroom", "scaredyshroom"];
+const HORDE_FORMULAS = {
+  fibonacci: { name: "Fibonacci", desc: "1, 1, 2, 3, 5, 8, 13, 21…" },
+  factorial: { name: "Giai thừa", desc: "1, 2, 6, 24, 120, 720, 5040…" },
+  exp2:      { name: "Cấp số nhân ×2", desc: "1, 2, 4, 8, 16, 32, 64…" },
+  exp3:      { name: "Cấp số nhân ×3", desc: "1, 3, 9, 27, 81, 243…" },
+  linear:    { name: "Cấp số cộng +15", desc: "1, 16, 31, 46, 61, 76…" },
+};
+const HORDE_MIXES = {
+  normal: { name: "Chỉ zombie thường", mix: { normal: 1 } },
+  coneBucket: { name: "Nón + xô", mix: { normal: 2, cone: 3, bucket: 2 } },
+  mixed: { name: "Hỗn hợp khó", mix: { normal: 3, cone: 3, newspaper: 2, bucket: 2,
+           football: 1, screendoor: 1, polevault: 1, mustache: 1, liondance: 1 } },
+  gargantuar: { name: "Hỗn hợp + Gargantuar thỉnh thoảng",
+    mix: { normal: 3, cone: 3, newspaper: 2, bucket: 2, football: 1,
+           screendoor: 1, polevault: 1, mustache: 1, liondance: 1, gargantuar: 1 } },
+};
+const HORDE_DEFAULTS = { plant: "peashooter", lane: 2, col: 1, formula: "fibonacci",
+  total: 1000, interval: 2.5, offset: 0, dmgMul: 1, mix: "mixed",
+  spawnRate: 10, maxAlive: 120, invincible: true, mower: false };
+const HORDE_MAX_VISUAL = 240;   // trần đạn vẽ thật; phần vượt quy thành sát thương
+let hordeCfg = { ...HORDE_DEFAULTS };
+function clampNum(v, lo, hi, dflt) {
+  v = Number(v); if (!isFinite(v)) return dflt;
+  return Math.min(hi, Math.max(lo, v));
+}
+function normalizeHordeConfig(raw) {
+  const c = { ...HORDE_DEFAULTS, ...(raw || {}) };
+  if (!HORDE_PLANTS.includes(c.plant)) c.plant = HORDE_DEFAULTS.plant;
+  if (!HORDE_FORMULAS[c.formula]) c.formula = HORDE_DEFAULTS.formula;
+  if (!HORDE_MIXES[c.mix]) c.mix = HORDE_DEFAULTS.mix;
+  c.lane = Math.round(clampNum(c.lane, 0, ROWS - 1, HORDE_DEFAULTS.lane));
+  c.col = Math.round(clampNum(c.col, 0, 4, HORDE_DEFAULTS.col));
+  c.total = Math.round(clampNum(c.total, 100, 5000, HORDE_DEFAULTS.total));
+  c.interval = clampNum(c.interval, 0.5, 5, HORDE_DEFAULTS.interval);
+  c.offset = Math.round(clampNum(c.offset, 0, 5, 0));
+  c.dmgMul = clampNum(c.dmgMul, 0.25, 10, 1);
+  c.spawnRate = clampNum(c.spawnRate, 1, 30, HORDE_DEFAULTS.spawnRate);
+  c.maxAlive = Math.round(clampNum(c.maxAlive, 30, 200, HORDE_DEFAULTS.maxAlive));
+  c.invincible = !!c.invincible; c.mower = !!c.mower;
+  return c;
+}
+/* số đạn của loạt thứ n (n bắt đầu từ 1), offset = bỏ qua bấy nhiêu số đầu dãy */
+function hordeVolleyCount(formula, n, offset) {
+  const k = Math.max(1, Math.round(n) + Math.round(offset || 0));
+  let v;
+  if (formula === "factorial") { v = 1; for (let i = 2; i <= k; i++) v *= i; }
+  else if (formula === "exp2") v = Math.pow(2, k - 1);
+  else if (formula === "exp3") v = Math.pow(3, k - 1);
+  else if (formula === "linear") v = 1 + (k - 1) * 15;
+  else { let a = 1, b = 1; for (let i = 3; i <= k; i++) { const t = a + b; a = b; b = t; } v = k === 1 ? 1 : b; }
+  return Math.min(v, 1e15);
+}
+function hordeSeqPreview(cfg, count) {
+  return Array.from({ length: count || 10 }, (_, i) =>
+    hordeVolleyCount(cfg.formula, i + 1, cfg.offset));
+}
+function fmtCount(n) { return n >= 1e12 ? n.toExponential(1) : Math.round(n).toLocaleString("vi-VN"); }
+const HORDE_PRESETS = {
+  fibonacci: { label: "🌀 Fibonacci cổ điển", cfg: { formula: "fibonacci", interval: 2.5, offset: 0, spawnRate: 10, mix: "mixed" } },
+  factorial: { label: "💥 Giai thừa hủy diệt", cfg: { formula: "factorial", interval: 2.5, offset: 0, spawnRate: 10, mix: "mixed" } },
+  exp2:      { label: "✖️ Cấp số nhân ×2", cfg: { formula: "exp2", interval: 2.5, offset: 0, spawnRate: 10, mix: "mixed" } },
+};
+function hordeProjectileKind(plant) {
+  if (plant === "snowpea") return "snow";
+  if (plant === "cactus" || plant === "cattail") return plant;
+  if (plant === "starfruit") return "star";
+  if (plant === "fumeshroom") return "fume";
+  return "normal";
+}
+
 /* ---------------- lưới sân ---------------- */
 const ROWS = 5, COLS = 9;
 const GX = 150, GY = 86, CW = 70, CH = 97;          // góc trái-trên ô (0,0), cỡ ô
@@ -343,6 +421,7 @@ function spawnZombie(type, row) {
     hypno: false, popped: false, garlicT: 0, dir: -1,
     jackT: type === "jack" ? 9 + Math.random() * 8 : 0,
     summonT: type === "dancer" ? 3.5 : 0, crushT: 0,
+    counted: true, yOff: 0,
   });
   G.spawned++;
 }
@@ -362,7 +441,8 @@ function damageZombie(z, dmg, boom, opts) {
   }
   z.hp -= dmg; z.flash = 0.08;
   if (z.hp <= 0) {
-    z.state = boom ? "dieboom" : "die"; z.deadT = 0; G.killed++;
+    z.state = boom ? "dieboom" : "die"; z.deadT = 0;
+    if (!(G.mode === "horde" && z.counted === false)) G.killed++;
   }
 }
 
@@ -663,6 +743,7 @@ function bitePlant(z, target, dt) {
 
 /* ---------------- cập nhật ---------------- */
 function update(dt) {
+  if (G.mode === "horde") return updateHorde(dt);
   G.time += dt;
   if (G.shake > 0) G.shake -= dt;
   for (const k of PLANT_ORDER) if (G.cooldowns[k] > 0) G.cooldowns[k] -= dt;
@@ -702,8 +783,8 @@ function update(dt) {
   for (let i = G.peas.length - 1; i >= 0; i--) {
     const pea = G.peas[i];
     if (pea.kind === "cattail") {  // gai đuôi mèo tự tìm mục tiêu
-      let tgt = null, bd = 1e9;
-      for (const z of G.zombies) {
+      let tgt = (pea.hordeTarget && hostile(pea.hordeTarget)) ? pea.hordeTarget : null, bd = 1e9;
+      for (const z of tgt ? [] : G.zombies) {
         if (!hostile(z) || z.state === "tunnel" || z.x > 1000) continue;
         const d = Math.hypot(z.x - pea.x, (laneY(z.row) - (z.type === "balloon" && !z.popped ? 120 : 60)) - pea.y);
         const score = d - (z.type === "balloon" && !z.popped ? 500 : 0);
@@ -736,7 +817,12 @@ function update(dt) {
       }
     }
     let hit = null;
-    for (const z of G.zombies) {
+    if (pea.hordeTarget) {
+      const z = pea.hordeTarget;
+      if (!hostile(z)) pea.hordeTarget = null;
+      else if (pea.x >= z.x - 34) hit = z;
+    }
+    if (!hit && !pea.hordeTarget) for (const z of G.zombies) {
       if (!hostile(z) || z.state === "tunnel") continue;
       const balloonUp = z.type === "balloon" && !z.popped;
       if (balloonUp && pea.kind !== "cactus" && pea.kind !== "cattail") continue;
@@ -747,8 +833,8 @@ function update(dt) {
     }
     if (hit) {
       const pop = hit.type === "balloon" && !hit.popped;
-      damageZombie(hit, pea.kind === "fire" ? STATS.firePeaDamage : STATS.peaDamage,
-                   false, { popBalloon: pop });
+      damageZombie(hit, pea.dmg || (pea.kind === "fire" ? STATS.firePeaDamage : STATS.peaDamage),
+                   false, { popBalloon: pop, pierceArmor: pea.kind === "fume" });
       if (pea.kind === "snow") hit.slowT = Math.max(hit.slowT, 4);
       Snd.splat();
       burst(pea.x, pea.y, pea.kind === "snow" ? "#bfe8ff" : pea.kind === "fire" ? "#f80" : "#9d5", 7);
@@ -874,6 +960,8 @@ function update(dt) {
     if (col >= 0 && col < COLS && front < cellX(col) + CW && z.x > cellX(col)) {
       target = G.grid[z.row][col];
       if (target && target.type === "spikeweed") target = null;
+      // cây bất tử ở mode 1000 zombie: zombie đi xuyên qua, thua khi vào nhà
+      if (target && G.mode === "horde" && G.cfg.invincible) target = null;
     }
     if (target && z.type === "polevault" && !z.vaulted && !frozen) {
       z.vaulted = true; z.state = "jump"; z.jumpT = 0.9; Snd.vault();
@@ -984,6 +1072,26 @@ function startHugeWave(size) {
 function gameOver(won) {
   G.over = true; screen = won ? "win" : "lose";
   if (won) Snd.win(); else Snd.lose();
+  if (G.mode === "horde") {
+    const secs = Math.round(G.time);
+    showOverlay(won
+      ? `<h1>🏆 1 cây thắng ${fmtCount(G.cfg.total)} zombie!</h1>
+         <p>${STATS.plants[G.cfg.plant].name} · công thức ${HORDE_FORMULAS[G.cfg.formula].name}
+         · ${G.volleyNo} loạt bắn · ${secs} giây</p>
+         <div class="row"><button id="ov-again">Chơi lại</button>
+         <button id="ov-config" class="alt">⚙️ Cấu hình lại</button>
+         <button id="ov-menu" class="alt">Về menu</button></div>`
+      : `<h1>🧠 Zombie đã vào nhà!</h1>
+         <p>Đã hạ ${fmtCount(G.killed)}/${fmtCount(G.cfg.total)} zombie
+         · loạt bắn thứ ${G.volleyNo} (${fmtCount(hordeVolleyCount(G.cfg.formula, Math.max(1, G.volleyNo), G.cfg.offset))} đạn)</p>
+         <div class="row"><button id="ov-again">Thử lại</button>
+         <button id="ov-config" class="alt">⚙️ Cấu hình lại</button>
+         <button id="ov-menu" class="alt">Về menu</button></div>`);
+    document.getElementById("ov-again").onclick = () => startHorde(G.cfg);
+    document.getElementById("ov-config").onclick = () => showHordeConfig(G.cfg);
+    document.getElementById("ov-menu").onclick = showMenu;
+    return;
+  }
   showOverlay(won
     ? `<h1>🏆 Thắng rồi!</h1><p>Bạn đã hạ ${G.killed} zombie và bảo vệ được sân cỏ.</p>
        <div class="row">${levelIdx < LEVELS.length - 1 && !endless
@@ -1015,6 +1123,12 @@ function draw() {
   ctx.strokeStyle = "rgba(20,60,10,.18)"; ctx.lineWidth = 1;
   for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(cellX(c) + .5, GY); ctx.lineTo(cellX(c) + .5, GY + ROWS * CH); ctx.stroke(); }
   for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(GX, cellY(r) + .5); ctx.lineTo(GX + COLS * CW, cellY(r) + .5); ctx.stroke(); }
+  if (G && G.mode === "horde") {
+    ctx.fillStyle = "rgba(255,80,40,.13)";
+    ctx.fillRect(GX, cellY(G.cfg.lane), COLS * CW, CH);
+    ctx.strokeStyle = "rgba(255,90,40,.8)"; ctx.lineWidth = 3;
+    ctx.strokeRect(GX + 1.5, cellY(G.cfg.lane) + 1.5, COLS * CW - 3, CH - 3);
+  }
   if (!G) { ctx.restore(); return; }
 
   // ô hover / bóng cây sắp trồng
@@ -1118,6 +1232,13 @@ function drawProjectile(pea) {
   else if (pea.kind === "cactus" || pea.kind === "cattail")
     ctx.rotate(Math.atan2(pea.vy || 0, pea.vx || 1));
   else if ((pea.vx || 0) < 0) ctx.scale(-1, 1);
+  if (pea.kind === "fume") {
+    ctx.fillStyle = "rgba(190,150,230,.75)";
+    ctx.beginPath(); ctx.arc(0, 0, 17, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(230,210,255,.8)";
+    ctx.beginPath(); ctx.arc(-5, -5, 9, 0, 7); ctx.fill();
+    ctx.restore(); return;
+  }
   const key = pea.kind === "snow" ? "pea_snow" : pea.kind === "fire" ? "pea_fire" :
               pea.kind === "star" ? "star" :
               (pea.kind === "cactus" || pea.kind === "cattail") ? "spike" : "pea";
@@ -1218,7 +1339,7 @@ function zombieAnimKey(z) {
   }
 }
 function drawZombie(z) {
-  let groundY = laneY(z.row) + 4;
+  let groundY = laneY(z.row) + 4 + (z.yOff || 0);
   if (z.tossT > 0) groundY -= Math.sin((1 - z.tossT / 0.9) * Math.PI) * 130;
   if (z.state === "jump") groundY -= Math.sin((1 - Math.max(0, z.jumpT) / 0.9) * Math.PI) * 46;
   const key = zombieAnimKey(z);
@@ -1341,7 +1462,8 @@ function updateCards() {
   }
 }
 function updateProgress() {
-  const frac = endless ? Math.min(1, G.time / 600) : Math.min(1, G.spawned / G.lv.total);
+  const frac = G.mode === "horde" ? Math.min(1, G.killed / G.cfg.total)
+    : endless ? Math.min(1, G.time / 600) : Math.min(1, G.spawned / G.lv.total);
   document.getElementById("progress-fill").style.width = (frac * 100) + "%";
 }
 
@@ -1407,13 +1529,17 @@ document.getElementById("shovel").onclick = () => {
   if (screen !== "playing") return;
   selected = selected === "shovel" ? null : "shovel"; refreshSelection();
 };
+function restartCurrent() {
+  if (G && G.mode === "horde") startHorde(G.cfg);
+  else startLevel(levelIdx, endless);
+}
 function togglePause() {
   if (screen === "playing") { screen = "paused"; showOverlay(`<h1>⏸️ Tạm dừng</h1>
     <div class="row"><button id="ov-resume">Tiếp tục</button>
     <button id="ov-again" class="alt">Chơi lại màn</button>
     <button id="ov-menu" class="alt">Về menu</button></div>`);
     document.getElementById("ov-resume").onclick = () => { screen = "playing"; hideOverlay(); };
-    document.getElementById("ov-again").onclick = () => startLevel(levelIdx, endless);
+    document.getElementById("ov-again").onclick = () => restartCurrent();
     document.getElementById("ov-menu").onclick = showMenu;
   } else if (screen === "paused") { screen = "playing"; hideOverlay(); }
 }
@@ -1426,7 +1552,7 @@ document.getElementById("btn-sound").onclick = e => {
   Snd.muted = !Snd.muted;
   e.currentTarget.querySelector(".ico").textContent = Snd.muted ? "🔇" : "🔊";
 };
-document.getElementById("btn-restart").onclick = () => { if (G) startLevel(levelIdx, endless); };
+document.getElementById("btn-restart").onclick = () => { if (G) restartCurrent(); };
 document.getElementById("btn-menu").onclick = showMenu;
 
 /* ---------------- màn hình / menu ---------------- */
@@ -1592,9 +1718,11 @@ function showMenu() {
     <div class="row">
       ${LEVELS.map((lv, i) => `<button data-level="${i}">${lv.name}</button>`).join("")}
       <button data-level="endless" class="alt">♾️ Sống sót vô tận</button>
+      <button id="menu-horde" class="horde-btn">💥 1 cây vs 1000 zombie</button>
     </div>
     <p class="small">Fan game phi thương mại (giải trí/thử nghiệm) · Assets từ Plants-vs-Zombies-MODDED/game
     của ROBINET13 &amp; Clay (pvzm.net) · Nhân vật thuộc PopCap/EA, không liên quan chính thức.</p>`);
+  document.getElementById("menu-horde").onclick = () => { Snd.ensure(); showHordeConfig(); };
   overlay.querySelectorAll("[data-level]").forEach(b => {
     b.onclick = () => {
       Snd.ensure();
@@ -1609,7 +1737,358 @@ function startLevel(idx, isEndless, seeds) {
   newGame(idx, isEndless);
   screen = "playing";
   document.getElementById("topbar").style.display = "flex";
+  document.getElementById("sunbox").style.display = "flex";
+  document.getElementById("cards").style.display = "grid";
+  document.getElementById("shovel").style.display = "flex";
+  document.getElementById("horde-hud").style.display = "none";
+  document.getElementById("hint").textContent = "Chọn thẻ cây, bấm ô cỏ để trồng · Bấm mặt trời để thu.";
   hideOverlay(); refreshSelection(); updateCards(); updateProgress();
+}
+
+
+/* ---------------- mode 1 cây vs 1000 zombie: engine ---------------- */
+function hordePickType(cfg) {
+  const mix = HORDE_MIXES[cfg.mix].mix;
+  let sum = 0; for (const k in mix) sum += mix[k];
+  let roll = Math.random() * sum;
+  for (const k in mix) { roll -= mix[k]; if (roll <= 0) return k; }
+  return "normal";
+}
+function startHorde(rawCfg) {
+  const cfg = normalizeHordeConfig(rawCfg);
+  hordeCfg = cfg;
+  try { localStorage.setItem("pvz-horde-config", JSON.stringify(cfg)); } catch (e) {}
+  G = {
+    mode: "horde", cfg, lv: { name: "💥 1 cây vs " + fmtCount(cfg.total) + " zombie", total: cfg.total, hugeAt: [] },
+    time: 0, sun: 0,
+    grid: Array.from({ length: ROWS }, () => Array(COLS).fill(null)),
+    zombies: [], peas: [], suns: [], mowers: [], particles: [], banners: [], effects: [], craters: [], iceCells: [],
+    cooldowns: {}, spawned: 0, killed: 0,
+    spawnTimer: 0, spawnAcc: 0, skyTimer: 1e9, hugeDone: new Set(), nextHugeEndless: 1e9,
+    banner: null, shake: 0, over: false,
+    volleyNo: 0, volleyTimer: 1.2, hudT: 0,
+  };
+  for (const k of PLANT_ORDER) G.cooldowns[k] = 0;
+  const plant = plantAt(cfg.plant, cfg.lane, cfg.col);
+  plant.fireT = 1e9; // cây mode này chỉ bắn theo loạt công thức, không bắn thường
+  G.hordePlant = plant;
+  for (let r = 0; r < ROWS; r++)
+    G.mowers.push({ row: r, x: 104, state: (cfg.mower && r === cfg.lane) ? "ready" : "gone" });
+  selected = null; endless = false;
+  screen = "playing";
+  document.getElementById("levelname").textContent = G.lv.name;
+  document.getElementById("topbar").style.display = "flex";
+  document.getElementById("sunbox").style.display = "none";
+  document.getElementById("cards").style.display = "none";
+  document.getElementById("shovel").style.display = "none";
+  document.getElementById("horde-hud").style.display = "flex";
+  document.getElementById("hint").textContent =
+    `${STATS.plants[cfg.plant].name} ở lane ${cfg.lane + 1} · công thức ${HORDE_FORMULAS[cfg.formula].name} · zombie chỉ vào lane này.`;
+  buildFlags(); hideOverlay(); updateHordeHud(); updateProgress();
+}
+function hordeAlive() { return G.zombies.filter(z => hostile(z) && z.counted !== false).length; }
+function updateHordeHud() {
+  const cfg = G.cfg, el = document.getElementById("horde-hud");
+  if (!el) return;
+  const next = hordeVolleyCount(cfg.formula, G.volleyNo + 1, cfg.offset);
+  const cur = G.volleyNo ? hordeVolleyCount(cfg.formula, G.volleyNo, cfg.offset) : 0;
+  el.innerHTML =
+    `<span>🧟 Đã ra <b>${fmtCount(G.spawned)}/${fmtCount(cfg.total)}</b></span>` +
+    `<span>💀 Đã hạ <b>${fmtCount(G.killed)}</b></span>` +
+    `<span>👥 Trên sân <b>${hordeAlive()}</b></span>` +
+    `<span>🔫 Loạt <b>${G.volleyNo}</b>${cur ? ` · <b>${fmtCount(cur)}</b> đạn` : ""}</span>` +
+    `<span>⏭️ Loạt tới <b>${fmtCount(next)}</b> đạn · ${Math.max(0, G.volleyTimer).toFixed(1)}s</span>` +
+    `<span>📐 ${HORDE_FORMULAS[cfg.formula].name}</span>`;
+}
+function fireHordeVolley() {
+  const cfg = G.cfg, plant = G.hordePlant;
+  G.volleyNo++;
+  const count = hordeVolleyCount(cfg.formula, G.volleyNo, cfg.offset);
+  const visual = Math.min(HORDE_MAX_VISUAL, count);
+  const chunk = Math.ceil(count / visual);              // mỗi đạn vẽ đại diện bấy nhiêu viên
+  const baseDmg = STATS.peaDamage * cfg.dmgMul;
+  const kind = hordeProjectileKind(cfg.plant);
+  const cx = cellX(cfg.col) + CW - 6, cy = laneY(cfg.lane) - 52;
+  // phân bổ sát thương cho zombie phía trước nhất trước (gom đủ lethal)
+  const targets = G.zombies.filter(z => hostile(z) && z.state !== "tunnel")
+    .sort((a, b) => a.x - b.x);
+  let ti = 0, remain = targets.length ? targets[0].hp + targets[0].armor : 0;
+  for (let i = 0; i < visual; i++) {
+    while (ti < targets.length && remain <= 0) {
+      ti++; if (ti < targets.length) remain = targets[ti].hp + targets[ti].armor;
+    }
+    const tgt = ti < targets.length ? targets[ti] : null;
+    if (tgt) remain -= chunk * baseDmg;
+    const spread = visual > 1 ? (i / (visual - 1) - 0.5) : 0;
+    G.peas.push({ row: cfg.lane, dir: 1,
+      x: cx - Math.random() * 26, y: cy + spread * 64 + (Math.random() * 14 - 7),
+      vx: STATS.peaSpeed * (0.92 + Math.random() * 0.2),
+      vy: spread * 46, kind, dmg: chunk * baseDmg,
+      hordeTarget: tgt, maxX: W + 30 });
+  }
+  plant.state = "attack"; plant.stateT = 0.45;
+  if (kind === "star") Snd.star(); else if (kind === "fume" || cfg.plant === "puffshroom") Snd.puff();
+  else Snd.shoot();
+  if (count >= 100) { G.shake = Math.max(G.shake, 0.12); }
+  updateHordeHud();
+}
+function updateHorde(dt) {
+  const cfg = G.cfg;
+  G.time += dt;
+  if (G.shake > 0) G.shake -= dt;
+  // sinh zombie CHỈ ở lane đã chọn, tôn trọng trần trên sân
+  if (G.spawned < cfg.total) {
+    G.spawnAcc += cfg.spawnRate * dt;
+    while (G.spawnAcc >= 1 && G.spawned < cfg.total) {
+      if (hordeAlive() >= cfg.maxAlive) { G.spawnAcc = Math.min(G.spawnAcc, 1); break; }
+      G.spawnAcc -= 1;
+      spawnZombie(hordePickType(cfg), cfg.lane);
+      const z = G.zombies[G.zombies.length - 1];
+      z.x = 1006 + Math.random() * 130;              // xếp chồng lệch nhau cho thấy đoàn
+      z.yOff = (Math.random() * 30 - 15);
+      if (z.type === "gargantuar") z.yOff = 0;
+    }
+  }
+  // cây: chỉ hoạt ảnh + loạt bắn theo công thức
+  const plant = G.hordePlant;
+  if (plant && G.grid[cfg.lane][cfg.col] === plant) {
+    plant.animT += dt; if (plant.flash > 0) plant.flash -= dt;
+    if (plant.state === "attack") { plant.stateT -= dt; if (plant.stateT <= 0) plant.state = "idle"; }
+    G.volleyTimer -= dt;
+    if (G.volleyTimer <= 0) { G.volleyTimer = cfg.interval; fireHordeVolley(); }
+  } else if (!cfg.invincible) {
+    return gameOver(false);   // cây bị ăn = thua
+  }
+  // đạn + zombie + xe + hạt: dùng chung logic với màn thường qua update con
+  updateHordeEntities(dt);
+  if (G.over) return;
+  G.hudT += dt;
+  if (G.hudT > 0.15) { G.hudT = 0; updateHordeHud(); updateProgress(); }
+  if (G.spawned >= cfg.total && !G.zombies.some(z => hostile(z) && z.counted !== false))
+    gameOver(true);
+}
+/* đạn/zombie/xe/hạt của mode horde — tách từ update() để không sinh nắng/wave */
+function updateHordeEntities(dt) {
+  // đạn
+  for (let i = G.peas.length - 1; i >= 0; i--) {
+    const pea = G.peas[i];
+    if (pea.kind === "cattail") {
+      const tgt = (pea.hordeTarget && hostile(pea.hordeTarget)) ? pea.hordeTarget : null;
+      if (tgt) {
+        const ty = laneY(tgt.row) - 60;
+        const a = Math.atan2(ty - pea.y, tgt.x - pea.x), cur = Math.atan2(pea.vy, pea.vx);
+        let da = a - cur;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        const na = cur + Math.max(-6 * dt, Math.min(6 * dt, da));
+        pea.vx = Math.cos(na) * STATS.peaSpeed; pea.vy = Math.sin(na) * STATS.peaSpeed;
+      }
+    }
+    pea.x += pea.vx * dt; pea.y += (pea.vy || 0) * dt;
+    // đạn tản dọc nhẹ nhưng vẫn thuộc lane duy nhất: kéo dần về tâm lane
+    pea.y += (laneY(G.cfg.lane) - 52 - pea.y) * Math.min(1, dt * 1.6);
+    pea.row = G.cfg.lane;
+    let hit = null;
+    if (pea.hordeTarget) {
+      const z = pea.hordeTarget;
+      if (!hostile(z)) pea.hordeTarget = null;
+      else if (pea.x >= z.x - 34) hit = z;
+    }
+    if (!hit && !pea.hordeTarget) {
+      let best = null;
+      for (const z of G.zombies) {
+        if (!hostile(z) || z.state === "tunnel") continue;
+        if (pea.x >= z.x - 34 && pea.x <= z.x + 30 && (!best || z.x < best.x)) best = z;
+      }
+      hit = best;
+    }
+    if (hit) {
+      damageZombie(hit, pea.dmg, false, { pierceArmor: pea.kind === "fume" });
+      if (pea.kind === "snow") hit.slowT = Math.max(hit.slowT, 4);
+      Snd.splat();
+      burst(pea.x, pea.y, pea.kind === "snow" ? "#bfe8ff" : pea.kind === "fume" ? "#c9a6e8" : "#9d5", 5);
+      G.peas.splice(i, 1);
+    } else if (pea.x > W + 30 || pea.x < 20) G.peas.splice(i, 1);
+  }
+  // zombie: đi thẳng lane, cắn cây (nếu cây không bất tử), vào nhà là thua
+  for (let i = G.zombies.length - 1; i >= 0; i--) {
+    const z = G.zombies[i];
+    z.animT += dt; if (z.flash > 0) z.flash -= dt;
+    if (z.slowT > 0) z.slowT -= dt;
+    if (z.freezeT > 0) z.freezeT -= dt;
+    if (z.state === "die" || z.state === "dieboom") {
+      z.deadT += dt;
+      if (z.deadT >= (z.state === "die" ? 0.9 : 1.4)) G.zombies.splice(i, 1);
+      continue;
+    }
+    if (z.type === "gargantuar" && !z.threwImp && z.hp <= STATS.zombies.gargantuar.hp / 2) {
+      z.threwImp = true; Snd.throwImp();
+      const before = G.spawned;
+      spawnZombie("imp", z.row); G.spawned = before;
+      const imp = G.zombies[G.zombies.length - 1];
+      imp.counted = false; imp.x = z.x - 30; imp.tossT = 0.9;
+      imp.tossFrom = imp.x; imp.tossTo = Math.max(300, z.x - 320);
+    }
+    if (z.tossT > 0) {
+      z.tossT -= dt;
+      const f = 1 - Math.max(0, z.tossT) / 0.9;
+      z.x = z.tossFrom + (z.tossTo - z.tossFrom) * f;
+      continue;
+    }
+    if (z.jumpT > 0) { z.jumpT -= dt; z.x -= 165 * dt; if (z.jumpT <= 0) z.state = "walk"; continue; }
+    if (z.type === "newspaper" && z.enraged && z.speed < 40) z.speed = 13 * 3.4;
+    const frozen = z.freezeT > 0;
+    const speedFactor = frozen ? 0 : (z.slowT > 0 ? 0.5 : 1);
+    const plant = G.hordePlant;
+    const plantAlive = plant && G.grid[G.cfg.lane][G.cfg.col] === plant;
+    const plantFront = cellX(G.cfg.col) + CW;
+    if (plantAlive && !G.cfg.invincible && z.x - 30 <= plantFront && z.x > cellX(G.cfg.col)) {
+      if (z.type === "polevault" && !z.vaulted && !frozen) {
+        z.vaulted = true; z.state = "jump"; z.jumpT = 0.9; Snd.vault();
+      } else if (z.type === "gargantuar") {
+        z.state = "attack";
+        if (!frozen) {
+          z.smashT += dt;
+          if (z.smashT >= 0.9) {
+            z.smashT = 0; G.grid[G.cfg.lane][G.cfg.col] = null;
+            G.shake = 0.25; Snd.boom();
+            burst(cellX(G.cfg.col) + 35, laneY(G.cfg.lane) - 40, "#4a7", 18);
+          }
+        }
+      } else {
+        z.state = "attack";
+        if (!frozen) bitePlant(z, plant, dt);
+      }
+    } else {
+      z.state = "walk";
+      z.x -= z.speed * speedFactor * dt;
+    }
+    const mower = G.mowers[z.row];
+    if (z.x < 138 && mower.state === "ready") { mower.state = "running"; Snd.mower(); }
+    if (z.x < 66) return gameOver(false);
+  }
+  // xe cắt cỏ lane đó (nếu bật)
+  for (const m of G.mowers) {
+    if (m.state !== "running") continue;
+    m.x += 430 * dt;
+    for (const z of G.zombies) {
+      if (z.row === m.row && hostile(z) && Math.abs(z.x - m.x) < 46) {
+        z.state = "die"; z.deadT = 0; z.hp = 0;
+        if (z.counted !== false) G.killed++;
+      }
+    }
+    if (m.x > W + 80) m.state = "gone";
+  }
+  for (let i = G.particles.length - 1; i >= 0; i--) {
+    const pt = G.particles[i]; pt.t += dt;
+    pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 420 * dt;
+    if (pt.t >= pt.life) G.particles.splice(i, 1);
+  }
+}
+
+/* ---------------- màn cấu hình mode 1000 zombie ---------------- */
+function savedHordeConfig() {
+  try {
+    const c = JSON.parse(localStorage.getItem("pvz-horde-config") || "null");
+    if (c) return normalizeHordeConfig(c);
+  } catch (e) {}
+  return { ...HORDE_DEFAULTS };
+}
+function showHordeConfig(rawCfg) {
+  screen = "horde-config"; G = null;
+  hordeCfg = normalizeHordeConfig(rawCfg || savedHordeConfig());
+  document.getElementById("topbar").style.display = "none";
+  document.getElementById("levelname").textContent = "💥 1 cây vs 1000 zombie";
+  renderHordeConfig();
+}
+function renderHordeConfig() {
+  const c = hordeCfg;
+  const seq = hordeSeqPreview(c, 10).map(fmtCount).join(" → ");
+  showOverlay(`<div class="picker horde-cfg">
+    <div class="pick-head"><h1>💥 1 cây vs 1000 zombie</h1>
+      <p class="picker-sub">1 cây trồng sẵn, <b>toàn bộ zombie chỉ vào 1 lane</b>,
+      số đạn mỗi loạt theo công thức tăng trưởng. Chỉnh xong bấm Bắt đầu.</p></div>
+    <div class="horde-presets">${Object.entries(HORDE_PRESETS).map(([k, p]) =>
+      `<button data-preset="${k}" class="alt">${p.label}</button>`).join("")}</div>
+    <div class="horde-grid">
+      <div class="horde-plants">
+        <div class="horde-label">🌱 Cây bắn (đạn theo loại cây)</div>
+        <div class="horde-plant-grid">${HORDE_PLANTS.map(t =>
+          `<button class="pick-card${c.plant === t ? " on" : ""}" data-hplant="${t}"
+            title="${STATS.plants[t].name} · ${PLANT_DESC[t] || ""}">
+            <canvas width="96" height="56"></canvas>
+            <span class="pick-name">${PLANT_SHORT[t] || STATS.plants[t].name}</span></button>`).join("")}</div>
+        <div class="horde-label">📐 Công thức số đạn mỗi loạt</div>
+        <select id="hc-formula">${Object.entries(HORDE_FORMULAS).map(([k, f]) =>
+          `<option value="${k}"${c.formula === k ? " selected" : ""}>${f.name} — ${f.desc}</option>`).join("")}</select>
+        <div class="horde-seq">10 loạt đầu: <b>${seq}</b>…</div>
+      </div>
+      <div class="horde-params">
+        <label>Lane zombie vào
+          <select id="hc-lane">${[0,1,2,3,4].map(r =>
+            `<option value="${r}"${c.lane === r ? " selected" : ""}>Lane ${r + 1}${r === 2 ? " (giữa)" : ""}</option>`).join("")}</select></label>
+        <label>Cột trồng cây
+          <select id="hc-col">${[0,1,2,3,4].map(v =>
+            `<option value="${v}"${c.col === v ? " selected" : ""}>Cột ${v + 1}</option>`).join("")}</select></label>
+        <label>Tổng zombie <b id="hc-total-v">${fmtCount(c.total)}</b>
+          <input id="hc-total" type="range" min="100" max="5000" step="50" value="${c.total}"></label>
+        <label>Giây giữa 2 loạt <b id="hc-interval-v">${c.interval}s</b>
+          <input id="hc-interval" type="range" min="0.5" max="5" step="0.1" value="${c.interval}"></label>
+        <label>Bỏ qua số đầu dãy (offset) <b id="hc-offset-v">${c.offset}</b>
+          <input id="hc-offset" type="range" min="0" max="5" step="1" value="${c.offset}"></label>
+        <label>Hệ số sát thương đạn <b id="hc-dmg-v">×${c.dmgMul}</b>
+          <input id="hc-dmg" type="range" min="0.25" max="5" step="0.25" value="${c.dmgMul}"></label>
+        <label>Tốc độ ra zombie <b id="hc-spawn-v">${c.spawnRate}/s</b>
+          <input id="hc-spawn" type="range" min="1" max="30" step="1" value="${c.spawnRate}"></label>
+        <label>Tối đa trên sân <b id="hc-alive-v">${c.maxAlive}</b>
+          <input id="hc-alive" type="range" min="30" max="200" step="10" value="${c.maxAlive}"></label>
+        <label>Loại zombie
+          <select id="hc-mix">${Object.entries(HORDE_MIXES).map(([k, m]) =>
+            `<option value="${k}"${c.mix === k ? " selected" : ""}>${m.name}</option>`).join("")}</select></label>
+        <label class="horde-check"><input id="hc-inv" type="checkbox"${c.invincible ? " checked" : ""}>
+          Cây bất tử (zombie đi xuyên qua, thua khi vào nhà)</label>
+        <label class="horde-check"><input id="hc-mower" type="checkbox"${c.mower ? " checked" : ""}>
+          Xe cắt cỏ ở lane này</label>
+      </div>
+    </div>
+    <div class="row">
+      <button id="hc-start">▶ Bắt đầu</button>
+      <button id="hc-back" class="alt">← Quay lại</button>
+    </div></div>`);
+  overlay.querySelector(".panel").classList.add("wide");
+  overlay.querySelectorAll("[data-hplant]").forEach(b => {
+    drawCardIcon(b.querySelector("canvas"), b.dataset.hplant);
+    b.onclick = () => { hordeCfg.plant = b.dataset.hplant; Snd.ensure(); renderHordeConfig(); };
+  });
+  overlay.querySelectorAll("[data-preset]").forEach(b => {
+    b.onclick = () => {
+      hordeCfg = normalizeHordeConfig({ ...hordeCfg, ...HORDE_PRESETS[b.dataset.preset].cfg });
+      renderHordeConfig();
+    };
+  });
+  const bind = (id, key, parse, labelId, fmt) => {
+    const el = document.getElementById(id);
+    el.oninput = el.onchange = () => {
+      hordeCfg[key] = parse(el.type === "checkbox" ? el.checked : el.value);
+      hordeCfg = normalizeHordeConfig(hordeCfg);
+      if (labelId) document.getElementById(labelId).textContent = fmt(hordeCfg[key]);
+      if (key === "formula" || key === "offset") renderHordeConfig();
+    };
+  };
+  bind("hc-formula", "formula", v => v);
+  bind("hc-lane", "lane", v => parseInt(v, 10));
+  bind("hc-col", "col", v => parseInt(v, 10));
+  bind("hc-total", "total", v => parseInt(v, 10), "hc-total-v", fmtCount);
+  bind("hc-interval", "interval", v => parseFloat(v), "hc-interval-v", v => v + "s");
+  bind("hc-offset", "offset", v => parseInt(v, 10), "hc-offset-v", v => v);
+  bind("hc-dmg", "dmgMul", v => parseFloat(v), "hc-dmg-v", v => "×" + v);
+  bind("hc-spawn", "spawnRate", v => parseInt(v, 10), "hc-spawn-v", v => v + "/s");
+  bind("hc-alive", "maxAlive", v => parseInt(v, 10), "hc-alive-v", v => v);
+  bind("hc-mix", "mix", v => v);
+  bind("hc-inv", "invincible", v => !!v);
+  bind("hc-mower", "mower", v => !!v);
+  document.getElementById("hc-start").onclick = () => { Snd.ensure(); startHorde(hordeCfg); };
+  document.getElementById("hc-back").onclick = showMenu;
 }
 
 /* ---------------- vòng lặp chính ---------------- */
