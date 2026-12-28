@@ -173,6 +173,12 @@ const LEVELS = [
 const HORDE_PLANTS = ["peashooter", "snowpea", "repeater", "gatlingpea",
   "threepeater", "splitpea", "starfruit", "cactus", "cattail", "fumeshroom",
   "puffshroom", "scaredyshroom"];
+/* số đạn cây bắn mỗi loạt thường: nhân vào số đạn công thức của mode horde
+   (đậu đôi ×2, liên thanh ×4, ba đầu ×3, hai đầu ×2, khế sao ×5, đuôi mèo ×2) */
+const HORDE_PLANT_SHOTS = { peashooter: 1, snowpea: 1, repeater: 2, gatlingpea: 4,
+  threepeater: 3, splitpea: 2, starfruit: 5, cactus: 1, cattail: 2,
+  fumeshroom: 1, puffshroom: 1, scaredyshroom: 1 };
+function hordePlantShots(plant) { return HORDE_PLANT_SHOTS[plant] || 1; }
 const HORDE_FORMULAS = {
   fibonacci: { name: "Fibonacci", desc: "1, 1, 2, 3, 5, 8, 13, 21…" },
   factorial: { name: "Giai thừa", desc: "1, 2, 6, 24, 120, 720, 5040…" },
@@ -230,9 +236,13 @@ function hordeVolleyCount(formula, n, offset) {
   else { let a = 1, b = 1; for (let i = 3; i <= k; i++) { const t = a + b; a = b; b = t; } v = k === 1 ? 1 : b; }
   return Math.min(v, 1e15);
 }
+/* số đạn thật của loạt thứ n = số công thức × số đạn/loạt của cây đã chọn */
+function hordeEffectiveVolleyCount(cfg, n) {
+  return Math.min(1e15, hordeVolleyCount(cfg.formula, n, cfg.offset) * hordePlantShots(cfg.plant));
+}
 function hordeSeqPreview(cfg, count) {
   return Array.from({ length: count || 10 }, (_, i) =>
-    hordeVolleyCount(cfg.formula, i + 1, cfg.offset));
+    hordeEffectiveVolleyCount(cfg, i + 1));
 }
 function fmtCount(n) { return n >= 1e12 ? n.toExponential(1) : Math.round(n).toLocaleString("vi-VN"); }
 const HORDE_PRESETS = {
@@ -1100,13 +1110,13 @@ function gameOver(won) {
     showOverlay(won
       ? `<h1>🏆 1 cây thắng ${fmtCount(G.cfg.total)} zombie!</h1>
          <p>${STATS.plants[G.cfg.plant].name} · công thức ${HORDE_FORMULAS[G.cfg.formula].name}
-         · ${G.volleyNo} loạt bắn · ${secs} giây</p>
+         · ${G.volleyNo} loạt bắn (loạt cuối ${fmtCount(hordeEffectiveVolleyCount(G.cfg, Math.max(1, G.volleyNo)))} đạn) · ${secs} giây</p>
          <div class="row"><button id="ov-again">Chơi lại</button>
          <button id="ov-config" class="alt">⚙️ Cấu hình lại</button>
          <button id="ov-menu" class="alt">Về menu</button></div>`
       : `<h1>🧠 Zombie đã vào nhà!</h1>
          <p>Đã hạ ${fmtCount(G.killed)}/${fmtCount(G.cfg.total)} zombie
-         · loạt bắn thứ ${G.volleyNo} (${fmtCount(hordeVolleyCount(G.cfg.formula, Math.max(1, G.volleyNo), G.cfg.offset))} đạn)</p>
+         · loạt bắn thứ ${G.volleyNo} (${fmtCount(hordeEffectiveVolleyCount(G.cfg, Math.max(1, G.volleyNo)))} đạn)</p>
          <div class="row"><button id="ov-again">Thử lại</button>
          <button id="ov-config" class="alt">⚙️ Cấu hình lại</button>
          <button id="ov-menu" class="alt">Về menu</button></div>`);
@@ -1146,12 +1156,6 @@ function draw() {
   ctx.strokeStyle = "rgba(20,60,10,.18)"; ctx.lineWidth = 1;
   for (let c = 0; c <= COLS; c++) { ctx.beginPath(); ctx.moveTo(cellX(c) + .5, GY); ctx.lineTo(cellX(c) + .5, GY + ROWS * CH); ctx.stroke(); }
   for (let r = 0; r <= ROWS; r++) { ctx.beginPath(); ctx.moveTo(GX, cellY(r) + .5); ctx.lineTo(GX + COLS * CW, cellY(r) + .5); ctx.stroke(); }
-  if (G && G.mode === "horde") {
-    ctx.fillStyle = "rgba(255,80,40,.13)";
-    ctx.fillRect(GX, cellY(G.cfg.lane), COLS * CW, CH);
-    ctx.strokeStyle = "rgba(255,90,40,.8)"; ctx.lineWidth = 3;
-    ctx.strokeRect(GX + 1.5, cellY(G.cfg.lane) + 1.5, COLS * CW - 3, CH - 3);
-  }
   if (!G) { ctx.restore(); return; }
 
   // ô hover / bóng cây sắp trồng
@@ -1831,20 +1835,21 @@ function hordeAlive() { return G.zombies.filter(z => hostile(z) && z.counted !==
 function updateHordeHud() {
   const cfg = G.cfg, el = document.getElementById("horde-hud");
   if (!el) return;
-  const next = hordeVolleyCount(cfg.formula, G.volleyNo + 1, cfg.offset);
-  const cur = G.volleyNo ? hordeVolleyCount(cfg.formula, G.volleyNo, cfg.offset) : 0;
+  const next = hordeEffectiveVolleyCount(cfg, G.volleyNo + 1);
+  const cur = G.volleyNo ? hordeEffectiveVolleyCount(cfg, G.volleyNo) : 0;
+  const shots = hordePlantShots(cfg.plant);
   el.innerHTML =
     `<span>🧟 Đã ra <b>${fmtCount(G.spawned)}/${fmtCount(cfg.total)}</b></span>` +
     `<span>💀 Đã hạ <b>${fmtCount(G.killed)}</b></span>` +
     `<span>👥 Trên sân <b>${hordeAlive()}</b></span>` +
     `<span>🔫 Loạt <b>${G.volleyNo}</b>${cur ? ` · <b>${fmtCount(cur)}</b> đạn` : ""}</span>` +
     `<span>⏭️ Loạt tới <b>${fmtCount(next)}</b> đạn · ${Math.max(0, G.volleyTimer).toFixed(1)}s</span>` +
-    `<span>📐 ${HORDE_FORMULAS[cfg.formula].name}</span>`;
+    `<span>📐 ${HORDE_FORMULAS[cfg.formula].name}${shots > 1 ? ` ×${shots} đạn/cây` : ""}</span>`;
 }
 function fireHordeVolley() {
   const cfg = G.cfg, plant = G.hordePlant;
   G.volleyNo++;
-  const count = hordeVolleyCount(cfg.formula, G.volleyNo, cfg.offset);
+  const count = hordeEffectiveVolleyCount(cfg, G.volleyNo); // công thức × đạn/loạt của cây
   const visual = Math.min(HORDE_MAX_VISUAL, count);
   const chunk = Math.ceil(count / visual);              // mỗi đạn vẽ đại diện bấy nhiêu viên
   const baseDmg = STATS.peaDamage * cfg.dmgMul;
@@ -2093,6 +2098,7 @@ function showHordeConfig(rawCfg) {
 function renderHordeConfig() {
   const c = hordeCfg;
   const seq = hordeSeqPreview(c, 10).map(fmtCount).join(" → ");
+  const shots = hordePlantShots(c.plant);
   showOverlay(`<div class="picker horde-cfg">
     <div class="pick-head"><h1>💥 1 cây vs 1000 zombie</h1>
       <p class="picker-sub">1 cây trồng sẵn, <b>toàn bộ zombie chỉ vào 1 lane</b>,
@@ -2104,13 +2110,13 @@ function renderHordeConfig() {
         <div class="horde-label">🌱 Cây bắn (đạn theo loại cây)</div>
         <div class="horde-plant-grid">${HORDE_PLANTS.map(t =>
           `<button class="pick-card${c.plant === t ? " on" : ""}" data-hplant="${t}"
-            title="${STATS.plants[t].name} · ${PLANT_DESC[t] || ""}">
+            title="${STATS.plants[t].name} · bắn ${hordePlantShots(t)} đạn/loạt · ${PLANT_DESC[t] || ""}">
             <canvas width="96" height="56"></canvas>
             <span class="pick-name">${PLANT_SHORT[t] || STATS.plants[t].name}</span></button>`).join("")}</div>
         <div class="horde-label">📐 Công thức số đạn mỗi loạt</div>
         <select id="hc-formula">${Object.entries(HORDE_FORMULAS).map(([k, f]) =>
           `<option value="${k}"${c.formula === k ? " selected" : ""}>${f.name} — ${f.desc}</option>`).join("")}</select>
-        <div class="horde-seq">10 loạt đầu: <b>${seq}</b>…</div>
+        <div class="horde-seq">10 loạt đầu: <b>${seq}</b>…${shots > 1 ? ` (công thức ×${shots} đạn/cây)` : ""}</div>
       </div>
       <div class="horde-params">
         <label>Lane zombie vào
