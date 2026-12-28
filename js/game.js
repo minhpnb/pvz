@@ -155,12 +155,27 @@ const laneY = r => cellY(r) + CH - 8;               // mặt đất của lane
 
 /* ---------------- tải ảnh ---------------- */
 const IMGS = {};
+const IMG_WAITERS = {};   // key -> [callback] chờ ảnh tải xong (vẽ icon thẻ/zombie)
 let imgsReady = 0;
-for (const [key, s] of Object.entries(SPRITES)) {
+// tải sheet thẻ cây trước tiên (ưu tiên cao) để màn chọn thẻ có icon ngay;
+// index.html cũng có <link rel="preload"> cho file này
+const spriteEntries = Object.entries(SPRITES)
+  .sort(([a], [b]) => (a === "cards" ? -1 : b === "cards" ? 1 : 0));
+for (const [key, s] of spriteEntries) {
   const im = new Image();
-  im.onload = () => { imgsReady++; };
+  if (key === "cards" || key === "background") im.fetchPriority = "high";
+  im.onload = () => {
+    imgsReady++;
+    for (const cb of IMG_WAITERS[key] || []) cb();
+    delete IMG_WAITERS[key];
+  };
   im.src = s.src;
   IMGS[key] = im;
+}
+function imgReady(key) { const im = IMGS[key]; return !!(im && im.complete && im.naturalWidth); }
+function whenImg(key, cb) {
+  if (imgReady(key)) { cb(); return; }
+  (IMG_WAITERS[key] = IMG_WAITERS[key] || []).push(cb);
 }
 function drawSheet(ctx, key, frame, cx, bottomY, targetH) {
   const s = SPRITES[key], im = IMGS[key];
@@ -1270,7 +1285,7 @@ function buildCards() {
 }
 function drawCardArt() {
   const im = IMGS.cards;
-  if (!im.complete || !im.naturalWidth) { setTimeout(drawCardArt, 200); return; }
+  if (!imgReady("cards")) { whenImg("cards", drawCardArt); return; }
   for (const type of Object.keys(cardEls)) {
     const { cv } = cardEls[type], c2 = cv.getContext("2d");
     c2.clearRect(0, 0, 120, 66);
@@ -1391,11 +1406,11 @@ function togglePause() {
 document.getElementById("btn-pause").onclick = togglePause;
 document.getElementById("btn-speed").onclick = e => {
   speedMul = speedMul === 1 ? 2 : 1;
-  e.currentTarget.textContent = speedMul + "×";
+  e.currentTarget.querySelector(".ico").textContent = speedMul + "×";
 };
 document.getElementById("btn-sound").onclick = e => {
   Snd.muted = !Snd.muted;
-  e.currentTarget.textContent = Snd.muted ? "🔇" : "🔊";
+  e.currentTarget.querySelector(".ico").textContent = Snd.muted ? "🔇" : "🔊";
 };
 document.getElementById("btn-restart").onclick = () => { if (G) startLevel(levelIdx, endless); };
 document.getElementById("btn-menu").onclick = showMenu;
@@ -1448,18 +1463,40 @@ const ZOMBIE_ICON = { normal: "zombie_walk", cone: "cone_walk", bucket: "bucket_
   mustache: "mustache_walk", liondance: "liondance_walk" };
 function drawIconCanvas(cv, key, frameIdx) {
   const sp = SPRITES[key], im = IMGS[key];
-  if (!sp || !im.complete || !im.naturalWidth) { setTimeout(() => drawIconCanvas(cv, key, frameIdx), 200); return; }
+  if (!sp) return;
+  if (!imgReady(key)) { whenImg(key, () => { if (cv.isConnected) drawIconCanvas(cv, key, frameIdx); }); return; }
   const c2 = cv.getContext("2d");
   const f = frameIdx !== undefined ? frameIdx : Math.floor(sp.frames / 2);
-  const sc = Math.min(cv.width / sp.fw, cv.height / sp.fh);
+  // contain-fit có lề đệm để sprite sát mép frame không bị cắt
+  const pad = 3;
+  const sc = Math.min((cv.width - pad * 2) / sp.fw, (cv.height - pad * 2) / sp.fh);
   const dw = sp.fw * sc, dh = sp.fh * sc;
   c2.clearRect(0, 0, cv.width, cv.height);
   c2.drawImage(im, ((sp.off || 0) + f) * sp.fw, 0, sp.fw, sp.fh,
                (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
 }
+/* icon thẻ cây trong màn chọn thẻ: ô thẻ 100x60 trong sheet cards,
+   vẽ contain-fit với lề đệm (hướng dương đôi/óc chó cao không bị cắt mép);
+   nếu sheet chưa tải xong thì hiện mầm cây chờ, tải xong tự vẽ lại ngay */
+function drawCardIcon(cv, type) {
+  const c2 = cv.getContext("2d");
+  c2.clearRect(0, 0, cv.width, cv.height);
+  if (!imgReady("cards")) {
+    c2.font = `${Math.round(cv.height * 0.55)}px sans-serif`;
+    c2.textAlign = "center"; c2.textBaseline = "middle";
+    c2.fillText("🌱", cv.width / 2, cv.height / 2);
+    whenImg("cards", () => { if (cv.isConnected) drawCardIcon(cv, type); });
+    return;
+  }
+  const pad = 5;
+  const sc = Math.min((cv.width - pad * 2) / 100, (cv.height - pad * 2) / 60);
+  const dw = 100 * sc, dh = 60 * sc;
+  c2.drawImage(IMGS.cards, CARD_INDEX[type] * 100, 0, 100, 60,
+               (cv.width - dw) / 2, (cv.height - dh) / 2, dw, dh);
+}
 function showPicker(idx, isEndless) {
   screen = "picker"; levelIdx = idx; endless = isEndless; G = null;
-  document.getElementById("topbar").style.visibility = "hidden";
+  document.getElementById("topbar").style.display = "none";
   const lvName = isEndless ? "♾️ Sống sót vô tận" : LEVELS[idx].name;
   document.getElementById("levelname").textContent = lvName;
   if (!pickerSel.length) pickerSel = savedSeeds() || quickPickSeeds(idx, isEndless);
@@ -1468,40 +1505,38 @@ function showPicker(idx, isEndless) {
 function renderPicker(idx, isEndless, lvName) {
   const ztypes = levelZombieTypes(idx, isEndless);
   showOverlay(`<div class="picker">
-    <h1>🌱 Chọn thẻ cây</h1>
-    <p class="picker-sub">${lvName} · mang tối đa <b>${MAX_SEEDS}</b> loại cây vào trận
-      (<b id="pick-count">${pickerSel.length}/${MAX_SEEDS}</b>)${pickerSel.length < MAX_SEEDS ? " — chưa đủ 8 thẻ, vẫn bắt đầu được" : ""}</p>
+    <div class="pick-head">
+      <h1>🌱 Chọn thẻ cây</h1>
+      <p class="picker-sub">${lvName} · mang tối đa <b>${MAX_SEEDS}</b> loại cây vào trận
+        (<b id="pick-count">${pickerSel.length}/${MAX_SEEDS}</b>)${pickerSel.length < MAX_SEEDS ? " — chưa đủ 8 thẻ, vẫn bắt đầu được" : ""}</p>
+    </div>
     <div class="pick-slots">${Array.from({ length: MAX_SEEDS }, (_, i) => {
       const t = pickerSel[i];
       return `<div class="pick-slot${t ? " filled" : ""}" data-slot="${i}" title="${t ? STATS.plants[t].name + " — bấm để bỏ" : "Ô trống"}">
-        ${t ? `<canvas width="72" height="44"></canvas><span>${STATS.plants[t].name}</span>` : "<span class='empty'>trống</span>"}</div>`;
+        ${t ? `<canvas width="72" height="40"></canvas><span>${STATS.plants[t].name}</span>` : "<span class='empty'>trống</span>"}</div>`;
     }).join("")}</div>
     <div class="pick-grid">${PLANT_ORDER.map(t => {
       const st = STATS.plants[t], on = pickerSel.includes(t);
       return `<button class="pick-card${on ? " on" : ""}" data-plant="${t}"
         title="${st.name} — ${st.cost} mặt trời · ${PLANT_DESC[t] || ""}">
-        <canvas width="84" height="50"></canvas>
+        <canvas width="96" height="56"></canvas>
         <span class="pick-name">${st.name}</span>
         <span class="pick-cost">☀ ${st.cost}</span></button>`;
     }).join("")}</div>
-    <p class="picker-sub">Zombie sẽ xuất hiện: ${ztypes.map(z => STATS.zombies[z].name).join(" · ")}</p>
-    <div class="pick-zombies">${ztypes.map(z =>
-      `<span class="pick-zombie" title="${STATS.zombies[z].name}"><canvas width="54" height="54"></canvas></span>`).join("")}</div>
-    <div class="row">
-      <button id="pick-start" ${pickerSel.length ? "" : "disabled"}>▶ Bắt đầu (${pickerSel.length}/${MAX_SEEDS})</button>
-      <button id="pick-quick" class="alt">⚡ Chọn nhanh</button>
-      <button id="pick-back" class="alt">← Quay lại</button>
+    <div class="pick-foot">
+      <div class="pick-zombies"><span class="zlabel">Zombie:</span>${ztypes.map(z =>
+        `<span class="pick-zombie" title="${STATS.zombies[z].name}"><canvas width="44" height="44"></canvas></span>`).join("")}
+        <span class="pick-zombie-names">${ztypes.map(z => STATS.zombies[z].name).join(" · ")}</span></div>
+      <div class="row">
+        <button id="pick-start" ${pickerSel.length ? "" : "disabled"}>▶ Bắt đầu (${pickerSel.length}/${MAX_SEEDS})</button>
+        <button id="pick-quick" class="alt">⚡ Chọn nhanh</button>
+        <button id="pick-back" class="alt">← Quay lại</button>
+      </div>
     </div></div>`);
   overlay.querySelector(".panel").classList.add("wide");
-  overlay.querySelectorAll(".pick-card").forEach((b, i) => {
+  overlay.querySelectorAll(".pick-card").forEach(b => {
     const type = b.dataset.plant;
-    const cv = b.querySelector("canvas");
-    const im = IMGS.cards;
-    const draw = () => {
-      if (!im.complete || !im.naturalWidth) { setTimeout(draw, 200); return; }
-      cv.getContext("2d").drawImage(im, CARD_INDEX[type] * 100, 0, 100, 60, 0, 0, 84, 50);
-    };
-    draw();
+    drawCardIcon(b.querySelector("canvas"), type);
     b.onclick = () => {
       const next = toggleSeed(pickerSel, type);
       if (next === null) { toast(`Đã đủ ${MAX_SEEDS} thẻ — bỏ bớt một thẻ trước nhé.`); shake(b); return; }
@@ -1509,14 +1544,9 @@ function renderPicker(idx, isEndless, lvName) {
       renderPicker(idx, isEndless, lvName);
     };
   });
-  overlay.querySelectorAll(".pick-slot.filled").forEach((el, i) => {
+  overlay.querySelectorAll(".pick-slot.filled").forEach(el => {
     const type = pickerSel[parseInt(el.dataset.slot, 10)];
-    const cv = el.querySelector("canvas"), im = IMGS.cards;
-    const draw = () => {
-      if (!im.complete || !im.naturalWidth) { setTimeout(draw, 200); return; }
-      cv.getContext("2d").drawImage(im, CARD_INDEX[type] * 100, 0, 100, 60, 0, 0, 72, 44);
-    };
-    draw();
+    drawCardIcon(el.querySelector("canvas"), type);
     el.onclick = () => { pickerSel = toggleSeed(pickerSel, type); renderPicker(idx, isEndless, lvName); };
   });
   overlay.querySelectorAll(".pick-zombie canvas").forEach((cv, i) =>
@@ -1534,7 +1564,7 @@ function renderPicker(idx, isEndless, lvName) {
 }
 function showMenu() {
   screen = "menu"; G = null;
-  document.getElementById("topbar").style.visibility = "hidden";
+  document.getElementById("topbar").style.display = "none";
   document.getElementById("levelname").textContent = "Menu";
   document.getElementById("progress-fill").style.width = "0";
   showOverlay(`<h1>🌻 Cây vs Zombie 🧟</h1>
@@ -1559,7 +1589,7 @@ function startLevel(idx, isEndless, seeds) {
   if (seeds && seeds.length) chosenSeeds = seeds.slice(0, MAX_SEEDS);
   newGame(idx, isEndless);
   screen = "playing";
-  document.getElementById("topbar").style.visibility = "visible";
+  document.getElementById("topbar").style.display = "flex";
   hideOverlay(); refreshSelection(); updateCards(); updateProgress();
 }
 
