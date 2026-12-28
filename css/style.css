@@ -123,3 +123,36 @@ canvas#game { width: 100%; display: block; background: #79a843; cursor: pointer;
   .pick-slot canvas { height: 38px; }
   .picker .row button { font-size: 13.5px; padding: 8px 11px; }
 }
+/* mode 1 cây vs 1000 zombie */
+.panel button.horde-btn { background: #c0392b; border-color: #7b1d12; font-size: 19px; }
+.panel button.horde-btn:hover { background: #e0452f; }
+#horde-hud { flex: 1; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  background: #f7e7b4; color: #5c3a08; font-size: 15.5px; font-weight: 700;
+  border-radius: 8px; padding: 8px 14px; min-height: 96px; }
+#horde-hud b { color: #a93226; font-size: 17px; }
+.horde-cfg { gap: 7px; }
+.horde-presets { display: flex; gap: 8px; flex: none; }
+.horde-presets button { font-size: 14.5px; padding: 7px 14px; }
+.horde-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px;
+  flex: 1 1 auto; min-height: 0; text-align: left; }
+.horde-label { font-size: 13.5px; font-weight: 800; color: #4a3517; margin: 2px 0 5px; }
+.horde-plant-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.horde-plant-grid .pick-card canvas { height: 40px; }
+.horde-plant-grid .pick-name { height: 24px; }
+.horde-cfg select { width: 100%; font-size: 14.5px; font-weight: 700; padding: 7px;
+  border: 2px solid #a98a5a; border-radius: 7px; background: #fff6d8; color: #2b1d08; }
+.horde-seq { font-size: 14px; margin-top: 6px; color: #4a3517; }
+.horde-seq b { color: #a93226; }
+.horde-params { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; align-content: start; font-size: 13.5px;
+  font-weight: 700; color: #3d2a10; }
+.horde-params label { display: flex; flex-direction: column; gap: 2px; }
+.horde-params label b { color: #a93226; }
+.horde-params input[type="range"] { width: 100%; accent-color: #c0392b; }
+.horde-params .horde-check { grid-column: span 2; flex-direction: row; align-items: center; gap: 7px; cursor: pointer; }
+.horde-params .horde-check input { width: 17px; height: 17px; accent-color: #c0392b; }
+.horde-cfg .row { justify-content: flex-end; }
+@media (max-width: 780px) {
+  .horde-grid { grid-template-columns: 1fr; }
+  .horde-plant-grid { grid-template-columns: repeat(6, 1fr); }
+  #horde-hud { font-size: 13px; gap: 9px; }
+}
