@@ -131,7 +131,7 @@ canvas#game { width: 100%; display: block; background: #79a843; cursor: pointer;
   border-radius: 8px; padding: 8px 14px; min-height: 96px; }
 #horde-hud b { color: #a93226; font-size: 17px; }
 .horde-cfg { gap: 7px; }
-.horde-presets { display: flex; gap: 8px; flex: none; }
+.horde-presets { display: flex; gap: 8px; flex: none; flex-wrap: wrap; justify-content: center; }
 .horde-presets button { font-size: 14.5px; padding: 7px 14px; }
 .horde-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 14px;
   flex: 1 1 auto; min-height: 0; text-align: left; }
