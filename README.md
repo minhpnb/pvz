@@ -11,6 +11,16 @@ Game thủ thành theo lane chạy trên trình duyệt: trồng cây, thu mặt
 - **🪏 Xẻng**: nhổ cây. **⏸️ / phím cách**: tạm dừng. **1×/2×**: tốc độ. **🔊**: tắt/mở tiếng.
 - **6 màn** độ khó tăng dần (đợt sóng lớn 🚩 do zombie cờ dẫn đầu; bóng bay, đào hầm, vũ công, Zomboni, Gargantuar xuất hiện dần) + chế độ **Sống sót vô tận**.
 
+## Mode 💥 1 cây vs 1000 zombie
+
+Nút đỏ ở menu. **1 cây trồng sẵn** đối đầu **1000 zombie chỉ xuất hiện ở 1 lane duy nhất** (lane được tô đỏ). Số đạn mỗi loạt bắn tăng theo công thức, và mọi thứ đều **cấu hình được** ở màn hình trước trận (game nhớ cấu hình lần trước):
+
+- **Cây bắn**: 12 cây có đạn (bắn đậu, đậu băng làm chậm, liên thanh, khế sao, xương rồng, đuôi mèo, nấm khói…) — loại đạn theo cây, số đạn đúng công thức.
+- **Lane** zombie vào (1–5, mặc định lane giữa) và **cột** trồng cây (1–5).
+- **Công thức số đạn/loạt**: Fibonacci (1, 1, 2, 3, 5, 8, 13…), Giai thừa (1, 2, 6, 24, 120, 720, 5040…), Cấp số nhân ×2 / ×3, Cấp số cộng +15 — kèm xem trước 10 loạt đầu và nút preset (Fibonacci cổ điển / Giai thừa hủy diệt / Cấp số nhân ×2).
+- **Tham số**: tổng zombie 100–5000 (mặc định 1000), giây giữa 2 loạt 0.5–5 (mặc định 2.5), offset bỏ qua số đầu dãy 0–5, hệ số sát thương đạn, tốc độ ra zombie 1–30/giây (mặc định 10), tối đa zombie trên sân 30–200 (mặc định 120), loại zombie (thường / nón+xô / hỗn hợp khó / thêm Gargantuar thỉnh thoảng), cây bất tử bật/tắt (bật: zombie đi xuyên qua cây, thua khi vào nhà; tắt: cây bị ăn là thua), xe cắt cỏ ở lane đó bật/tắt.
+- Đạn vẽ thật tối đa 240 viên/loạt cho mượt; phần vượt được quy thành sát thương cộng dồn vào từng viên (HUD vẫn hiện số đạn thật) và sát thương được phân bổ cho zombie phía trước nhất trước. HUD hiện đã ra/đã hạ/trên sân, loạt hiện tại, loạt tới + đếm ngược, tên công thức. Thắng khi hạ đủ tổng số zombie.
+
 ## Chỉ số unit
 
 Số liệu cân bằng tham khảo từ cơ chế Plants vs. Zombies gốc đã điều tra (đậu 20 damage, đậu lửa 40, zombie thường 270 HP…):
