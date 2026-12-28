@@ -4,11 +4,12 @@ Game thủ thành theo lane chạy trên trình duyệt: trồng cây, thu mặt
 
 ## Cách chơi
 
-- Bấm thẻ cây ở thanh trên (16 cây, 2 hàng), rồi bấm vào ô cỏ để trồng. Chuột phải / `Esc` để hủy chọn.
+- Chọn màn xong sẽ vào **màn chọn thẻ** kiểu PvZ gốc: chọn tối đa **8 loại cây** mang vào trận (xem trước zombie của màn, có nút **Chọn nhanh**, game nhớ lựa chọn lần trước). Vào trận thanh thẻ chỉ hiện 8 thẻ đã chọn, 1 hàng thẻ to.
+- Bấm thẻ cây ở thanh trên, rồi bấm vào ô cỏ để trồng. Chuột phải / `Esc` để hủy chọn. **Bí ngô vỏ** trồng chồng lên cây khác được.
 - Bấm vào mặt trời rơi từ trời và mặt trời hoa hướng dương tạo ra để thu (+25).
 - Mỗi lane có 1 **xe cắt cỏ** cứu nguy — chỉ dùng được một lần, zombie tiếp theo vào nhà là thua.
 - **🪏 Xẻng**: nhổ cây. **⏸️ / phím cách**: tạm dừng. **1×/2×**: tốc độ. **🔊**: tắt/mở tiếng.
-- 4 màn độ khó tăng dần (đợt sóng lớn 🚩 do zombie cờ dẫn đầu, màn cuối có Gargantuar) + chế độ **Sống sót vô tận**.
+- **6 màn** độ khó tăng dần (đợt sóng lớn 🚩 do zombie cờ dẫn đầu; bóng bay, đào hầm, vũ công, Zomboni, Gargantuar xuất hiện dần) + chế độ **Sống sót vô tận**.
 
 ## Chỉ số unit
 
@@ -32,6 +33,20 @@ Số liệu cân bằng tham khảo từ cơ chế Plants vs. Zombies gốc đã
 | Ớt lửa | 125 | 300 | 35s | Đốt sạch cả lane, 1800 dmg |
 | Nấm băng | 75 | 300 | 35s | Đóng băng mọi zombie 4s + 20 dmg |
 | Bom cherry | 150 | 300 | 35s | Nổ 3×3 ô, 1800 dmg |
+| Đậu hai đầu | 125 | 300 | 7.5s | Bắn đậu cả trước lẫn sau |
+| Xương rồng | 125 | 300 | 7.5s | Gai 20 dmg, chọc nổ zombie bóng bay |
+| Cỏ ba lá thổi | 100 | 300 | 15s | Thổi bay mọi zombie bóng bay, đẩy lùi zombie khác |
+| Tỏi | 50 | 400 | 7.5s | Zombie cắn tỏi sẽ đổi sang lane kề |
+| Nấm thôi miên | 75 | 300 | 20s | Zombie ăn nấm quay sang đánh đồng loại |
+| Nấm tận thế | 125 | 300 | 35s | Nổ 5×5 ô 1800 dmg, để lại hố 60s không trồng được |
+| Nấm nam châm | 100 | 300 | 7.5s | Mỗi 8s hút giáp kim loại / cuốc đào hầm / sào nhảy |
+| Bí ngô vỏ | 125 | 4000 | 20s | Trồng chồng lên cây khác, chịu đòn thay cây bên trong |
+| Hướng dương đôi | 150 | 300 | 15s | +50 mặt trời mỗi 24s |
+| Khế sao | 125 | 300 | 7.5s | Bắn sao 5 hướng (sau, lên, xuống, 2 chéo) |
+| Nấm khói | 75 | 300 | 7.5s | Khói 20 dmg xuyên mọi zombie 4 ô, bỏ qua cửa lưới |
+| Óc chó cao | 125 | 8000 | 20s | Tường cao, nứt dần theo máu |
+| Cỏ đuôi mèo | 225 | 300 | 15s | 2 gai tự tìm mục tiêu mọi lane, hạ bóng bay |
+| Nấm nhát | 25 | 300 | 7.5s | Bắn xa giá rẻ, trốn khi zombie tới sát |
 
 | Zombie | HP | Giáp | Tốc độ | Đặc biệt |
 |---|---|---|---|---|
@@ -45,6 +60,14 @@ Số liệu cân bằng tham khảo từ cơ chế Plants vs. Zombies gốc đã
 | Cửa lưới | 270 | +1400 | chậm | |
 | Gargantuar | 3000 | — | rất chậm | Đập nát cây thay vì cắn; còn nửa máu thì ném Imp vào sân |
 | Imp | 270 | — | nhanh | Bị Gargantuar ném vào |
+| Bóng bay | 270 | — | vừa | Bay qua mọi cây; chỉ xương rồng/đuôi mèo/cỏ thổi hạ được |
+| Đào hầm | 350 | — | nhanh (dưới đất) | Chui qua sân, trồi lên sau hàng cây rồi ăn ngược lại |
+| Hộp nhạc | 500 | — | nhanh | Nổ 3×3 sau thời gian ngẫu nhiên, giết cả cây lẫn zombie |
+| Vũ công | 500 | — | vừa | Triệu hồi 4 vũ công phụ hình chữ thập |
+| Vũ công phụ | 270 | — | vừa | Được vũ công triệu hồi |
+| Zomboni | 1350 | — | vừa | Xe trượt băng nghiền nát cây, để vệt băng không trồng được 25s |
+| Ria mép | 470 | — | vừa | Trâu hơn zombie thường |
+| Múa lân | 270 | +370 | nhanh | Nhanh và có giáp |
 
 Bắt đầu với 150 mặt trời; mặt trời từ trời rơi mỗi 8 giây.
 
