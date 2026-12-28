@@ -54,7 +54,7 @@ canvas#game { width: 100%; display: block; background: #79a843; cursor: pointer;
 #progress-fill { height: 100%; width: 0; background: #7ed957; border-radius: 8px; transition: width .3s; }
 #progress-flags { position: absolute; inset: 0; }
 #progress-flags i { position: absolute; top: -4px; font-style: normal; font-size: 13px; transform: translateX(-50%); }
-#hint { opacity: .9; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hint { opacity: .9; flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.3; }
 #toast { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); background: rgba(0,0,0,.75);
          color: #ffe9a8; padding: 8px 16px; border-radius: 8px; font-weight: 700; display: none; z-index: 9; }
 /* thanh thẻ trong trận: 1 hàng tối đa 8 thẻ to hơn */
@@ -66,15 +66,17 @@ canvas#game { width: 100%; display: block; background: #79a843; cursor: pointer;
 .picker { display: flex; flex-direction: column; gap: 6px; width: 100%; min-height: 0; }
 .pick-head { display: flex; align-items: baseline; gap: 14px; flex: none; text-align: left; }
 .picker h1 { font-size: 23px; line-height: 1.15; white-space: nowrap; }
-.picker-sub { font-size: 13px; margin: 0; color: #4a3517; }
+.picker-sub { font-size: 13px; margin: 0; color: #4a3517; line-height: 1.3; }
 .pick-slots { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; flex: none; }
-.pick-slot { border: 2px dashed #a98a5a; border-radius: 8px; height: 54px; padding: 2px 3px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+.pick-slot { border: 2px dashed #a98a5a; border-radius: 8px; height: 76px; padding: 3px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   font-size: 10.5px; font-weight: 700; color: #5c421e; background: rgba(255,255,255,.4); overflow: hidden; }
 .pick-slot.filled { border-style: solid; border-color: #2f7a1a; background: #e2f2c8; color: #2b1d08; cursor: pointer; }
 .pick-slot .empty { opacity: .6; font-weight: 400; }
-.pick-slot canvas { height: 32px; width: auto; max-width: 100%; flex: none; }
-.pick-slot span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* icon ô đã chọn: vùng gần vuông, contain-fit giữ tỉ lệ (canvas 96x54 vẽ thẻ 100x60) */
+.pick-slot canvas { height: 46px; width: auto; aspect-ratio: 96 / 54; max-width: 100%; flex: none; }
+.pick-slot span { max-width: 100%; text-align: center; line-height: 1.15; min-height: 24px;
+  display: flex; align-items: center; overflow-wrap: break-word; }
 .pick-grid { display: grid; grid-template-columns: repeat(10, 1fr);
   grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 5px; flex: 1 1 auto; min-height: 0; }
 .pick-card { position: relative; display: flex; flex-direction: column; align-items: center;
@@ -85,20 +87,25 @@ canvas#game { width: 100%; display: block; background: #79a843; cursor: pointer;
 .pick-card.on::after { content: "✓"; position: absolute; top: 2px; right: 2px; width: 17px; height: 17px;
   border-radius: 50%; background: #2f7a1a; color: #fff; font-size: 12px; font-weight: 900;
   line-height: 17px; text-align: center; }
-.pick-card canvas { height: 46px; width: auto; max-width: 100%; flex: 0 1 auto; min-height: 20px; }
-.pick-name { font-size: 11.5px; font-weight: 700; line-height: 1.2; text-align: center; color: #2b1d08;
-  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pick-card canvas { height: 44px; width: auto; aspect-ratio: 96 / 56; max-width: 100%; flex: 0 1 auto; min-height: 20px; }
+/* tên cây: tối đa 2 dòng, vùng tên cố định để mọi thẻ thẳng hàng, không ellipsis */
+.pick-name { font-size: 11px; font-weight: 700; line-height: 1.2; text-align: center; color: #2b1d08;
+  max-width: 100%; height: 27px; display: flex; align-items: center; justify-content: center;
+  overflow-wrap: break-word; }
 .pick-card.on .pick-name { color: #173d08; }
 .pick-cost { margin-top: auto; align-self: stretch; font-size: 12.5px; font-weight: 800;
   color: #ffe9a8; background: #4a3018; border-radius: 4px; padding: 1px 0 2px; text-align: center; }
-.pick-foot { display: flex; align-items: center; gap: 12px; flex: none; }
-.pick-zombies { display: flex; align-items: center; gap: 3px; flex: 1 1 auto; min-width: 0; overflow: hidden; }
-.pick-zombies .zlabel { font-size: 12.5px; font-weight: 700; color: #4a3517; white-space: nowrap; margin-right: 2px; }
-.pick-zombie { background: rgba(90,110,70,.28); border-radius: 7px; line-height: 0; flex: none; }
-.pick-zombie canvas { width: 38px; height: 38px; display: block; }
-.pick-zombie-names { font-size: 11.5px; color: #4a3517; white-space: nowrap; overflow: hidden;
-  text-overflow: ellipsis; min-width: 0; margin-left: 4px; }
-.picker .row { margin-top: 0; flex: none; flex-wrap: nowrap; }
+/* chân picker: hàng zombie trọn chiều ngang (icon + tên ngắn dưới icon), nút bấm hàng dưới */
+.pick-foot { display: flex; flex-direction: column; gap: 5px; flex: none; }
+.pick-zombies { display: flex; align-items: stretch; gap: 4px; flex-wrap: wrap; }
+.pick-zombies .zlabel { font-size: 12.5px; font-weight: 700; color: #4a3517; white-space: nowrap;
+  display: flex; align-items: center; margin-right: 2px; }
+.pick-zombie { background: rgba(90,110,70,.28); border-radius: 7px; flex: none; width: 56px;
+  display: flex; flex-direction: column; align-items: center; padding: 2px 1px 3px; }
+.pick-zombie canvas { width: 34px; height: 34px; display: block; }
+.pick-zombie .zname { font-size: 10px; font-weight: 700; color: #3d2a10; line-height: 1.15;
+  text-align: center; overflow-wrap: break-word; max-width: 100%; }
+.picker .row { margin-top: 0; flex: none; flex-wrap: nowrap; justify-content: flex-end; }
 .picker .row button { font-size: 15px; padding: 9px 16px; white-space: nowrap; }
 .panel button:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 780px) {
@@ -106,7 +113,12 @@ canvas#game { width: 100%; display: block; background: #79a843; cursor: pointer;
   #controls button { min-width: 50px; }
   .picker h1 { font-size: 19px; }
   .picker-sub { font-size: 11.5px; }
-  .pick-name { font-size: 10px; }
-  .pick-zombie-names { display: none; }
+  .pick-name { font-size: 10px; height: 24px; }
+  .pick-card canvas { height: 32px; }
+  .pick-cost { font-size: 11px; }
+  .pick-zombie { width: 48px; }
+  .pick-zombie canvas { width: 28px; height: 28px; }
+  .pick-slot { height: 68px; }
+  .pick-slot canvas { height: 38px; }
   .picker .row button { font-size: 13.5px; padding: 8px 11px; }
 }
