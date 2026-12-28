@@ -129,8 +129,15 @@ GROUPS = {  # animations sharing one sheet file (same frame size)
 GROUP_OF = {k: g for g, ks in GROUPS.items() for k in ks}
 
 
-def sampled_frames(rel, target_h, max_frames=MAX_FRAMES):
+# source GIFs whose frame contains two stacked copies of the sprite:
+# key -> keep only the top N pixels of each frame
+CROP_TOP = {"sunflower_idle": 74}
+
+
+def sampled_frames(rel, target_h, max_frames=MAX_FRAMES, crop_top=None):
     frames = load_frames(os.path.join(SRC, rel))
+    if crop_top:
+        frames = [f.crop((0, 0, f.width, crop_top)) for f in frames]
     if len(frames) > max_frames:
         step = len(frames) / max_frames
         frames = [frames[int(i * step)] for i in range(max_frames)]
@@ -168,7 +175,7 @@ def main():
             sheet.save(os.path.join(IMG_OUT, group + ".webp"), "WEBP", quality=82, method=4)
             print(group, len(all_frames), "frames")
         else:
-            fr = sampled_frames(rel, th)
+            fr = sampled_frames(rel, th, crop_top=CROP_TOP.get(key))
             fw, fh = fr[0].size
             sheet = Image.new("RGBA", (fw * len(fr), fh), (0, 0, 0, 0))
             for i, f in enumerate(fr):
