@@ -1502,6 +1502,12 @@ function showPicker(idx, isEndless) {
   if (!pickerSel.length) pickerSel = savedSeeds() || quickPickSeeds(idx, isEndless);
   renderPicker(idx, isEndless, lvName);
 }
+/* tên ngắn dưới icon zombie ở màn chọn thẻ (tên đầy đủ vẫn ở tooltip) */
+const ZOMBIE_SHORT = { normal: "Thường", cone: "Nón", bucket: "Xô", flag: "Cờ",
+  newspaper: "Đọc báo", polevault: "Nhảy sào", football: "Bầu dục",
+  screendoor: "Cửa lưới", gargantuar: "Gargantuar", imp: "Imp",
+  balloon: "Bóng bay", digger: "Đào hầm", jack: "Hộp nhạc", dancer: "Vũ công",
+  backup: "Phụ vũ", zomboni: "Zomboni", mustache: "Ria mép", liondance: "Múa lân" };
 function renderPicker(idx, isEndless, lvName) {
   const ztypes = levelZombieTypes(idx, isEndless);
   showOverlay(`<div class="picker">
@@ -1513,7 +1519,7 @@ function renderPicker(idx, isEndless, lvName) {
     <div class="pick-slots">${Array.from({ length: MAX_SEEDS }, (_, i) => {
       const t = pickerSel[i];
       return `<div class="pick-slot${t ? " filled" : ""}" data-slot="${i}" title="${t ? STATS.plants[t].name + " — bấm để bỏ" : "Ô trống"}">
-        ${t ? `<canvas width="72" height="40"></canvas><span>${STATS.plants[t].name}</span>` : "<span class='empty'>trống</span>"}</div>`;
+        ${t ? `<canvas width="96" height="54"></canvas><span>${STATS.plants[t].name}</span>` : "<span class='empty'>trống</span>"}</div>`;
     }).join("")}</div>
     <div class="pick-grid">${PLANT_ORDER.map(t => {
       const st = STATS.plants[t], on = pickerSel.includes(t);
@@ -1524,9 +1530,8 @@ function renderPicker(idx, isEndless, lvName) {
         <span class="pick-cost">☀ ${st.cost}</span></button>`;
     }).join("")}</div>
     <div class="pick-foot">
-      <div class="pick-zombies"><span class="zlabel">Zombie:</span>${ztypes.map(z =>
-        `<span class="pick-zombie" title="${STATS.zombies[z].name}"><canvas width="44" height="44"></canvas></span>`).join("")}
-        <span class="pick-zombie-names">${ztypes.map(z => STATS.zombies[z].name).join(" · ")}</span></div>
+      <div class="pick-zombies"><span class="zlabel">Zombie màn này:</span>${ztypes.map(z =>
+        `<span class="pick-zombie" title="${STATS.zombies[z].name}"><canvas width="44" height="44"></canvas><span class="zname">${ZOMBIE_SHORT[z] || STATS.zombies[z].name}</span></span>`).join("")}</div>
       <div class="row">
         <button id="pick-start" ${pickerSel.length ? "" : "disabled"}>▶ Bắt đầu (${pickerSel.length}/${MAX_SEEDS})</button>
         <button id="pick-quick" class="alt">⚡ Chọn nhanh</button>
